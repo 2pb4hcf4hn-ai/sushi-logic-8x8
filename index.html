@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>お寿司を探せ</title>
   <style>
     :root {
@@ -10,1180 +10,397 @@
       --surface: #ffffff;
       --ink: #3a322b;
       --muted: #6e6257;
-      --border: rgba(58, 50, 43, 0.08);
+      --border: rgba(58, 50, 43, 0.1);
       --accent: #1b8a7a;
     }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 12px;
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
       background: var(--bg);
       color: var(--ink);
-      font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
-      touch-action: manipulation;
     }
-
     .app {
-      width: 100%;
-      max-width: 430px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      max-width: 460px;
+      margin: 0 auto;
     }
-
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 2px 4px;
+      margin-bottom: 12px;
     }
-
-    .icon-btn {
-      width: 38px;
-      height: 38px;
-      border: none;
+    h1 {
+      font-size: 1.25rem;
+      margin: 0;
+    }
+    .help-btn {
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
+      border: 1px solid var(--border);
       background: var(--surface);
-      color: var(--ink);
-      font-weight: 800;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 8px rgba(58, 50, 43, 0.07);
+      font-weight: bold;
       cursor: pointer;
     }
-
-    .icon-btn:active { transform: scale(0.94); }
-
-    .title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 21px;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-    }
-
     .status-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .pill {
-      background: var(--surface);
-      border-radius: 999px;
-      padding: 8px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       gap: 8px;
-      box-shadow: 0 3px 10px rgba(58, 50, 43, 0.06), inset 0 0 0 1px var(--border);
-      font-weight: 800;
-      font-size: 14px;
+      margin-bottom: 8px;
     }
-
-    .hint-btn {
-      border: none;
-      cursor: pointer;
-      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-      color: #78350f;
-      box-shadow: 0 3px 10px rgba(217, 119, 6, 0.14), inset 0 0 0 1.5px rgba(245, 158, 11, 0.5);
-    }
-
-    .hint-btn:active { transform: scale(0.96); }
-
-    .card {
+    .pill, .hint-btn {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
       background: var(--surface);
-      border-radius: 16px;
-      box-shadow: 0 3px 10px rgba(58, 50, 43, 0.06), inset 0 0 0 1px var(--border);
-    }
-
-    .rules {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 8px 6px;
+      font-size: 0.9rem;
       text-align: center;
-      font-size: 11px;
-      font-weight: 700;
     }
-
-    .rules > div {
+    .hint-btn {
+      background: #fff4c2;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .rules {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      padding: 0 4px;
-    }
-
-    .rules > div + div {
-      border-left: 1px solid #ebe5dc;
-    }
-
-    .board-frame {
-      position: relative;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
       background: var(--surface);
-      border-radius: 22px;
-      padding: 10px;
-      box-shadow: 0 8px 22px rgba(58, 50, 43, 0.08), inset 0 0 0 1px var(--border);
-      touch-action: none;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      margin-bottom: 10px;
     }
-
-    .grid-board {
+    .board {
       display: grid;
       grid-template-columns: repeat(8, 1fr);
-      grid-template-rows: repeat(8, 1fr);
-      gap: 3px;
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      border-radius: 14px;
-      overflow: hidden;
-      background: rgba(58, 50, 43, 0.08);
-    }
-
-    .cell {
-      position: relative;
-      border-radius: 7px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.11);
-      transition: transform 0.08s ease;
-    }
-
-    .cell:active { transform: scale(0.93); }
-
-    .cell.hint-focus {
-      box-shadow: inset 0 0 0 3px #ffffff, 0 0 0 2px #f59e0b !important;
-      animation: pulseFocus 1.2s ease-in-out infinite;
-      z-index: 12;
-    }
-
-    @keyframes pulseFocus {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.03); filter: brightness(1.07); }
-    }
-
-    .cell.hint-eliminate::after {
-      content: '';
-      position: absolute;
-      inset: 3px;
-      border-radius: 5px;
-      border: 2.5px dashed #ffffff;
-      background: rgba(225, 29, 72, 0.28);
-      box-shadow: 0 0 0 1.5px #e11d48;
-      animation: pulseElim 1.1s ease-in-out infinite;
-      pointer-events: none;
-      z-index: 14;
-    }
-
-    @keyframes pulseElim {
-      0%, 100% { opacity: 0.75; }
-      50% { opacity: 1; }
-    }
-
-    .cell.conflict {
-      box-shadow: inset 0 0 0 3px #ef4444, 0 0 10px rgba(239, 68, 68, 0.75) !important;
-      z-index: 16;
-    }
-
-    .badge {
-      width: 86%;
-      height: 86%;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.96);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
-      animation: popIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-
-    @keyframes popIn {
-      0% { transform: scale(0.35); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    .toast {
-      position: absolute;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(58, 50, 43, 0.92);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 7px 14px;
-      border-radius: 999px;
-      white-space: nowrap;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
-      z-index: 25;
-    }
-
-    .toast.show { opacity: 1; }
-
-    .hint-box {
-      padding: 11px 12px;
-      border-left: 4px solid #f59e0b;
-      background: #fffbeb;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .hint-box.warn {
-      border-left-color: #ef4444;
-      background: #fef2f2;
-    }
-
-    .hint-tag {
-      flex-shrink: 0;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #fbbf24;
-      color: #451a03;
-    }
-
-    .hint-box.warn .hint-tag {
-      background: #ef4444;
-      color: #ffffff;
-    }
-
-    .hint-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .clear-box {
-      padding: 12px;
-      background: linear-gradient(135deg, #ecfdf5 0%, #fffbeb 100%);
-      border: 2px solid #34d399;
-    }
-
-    .clear-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .guide-bar {
-      padding: 8px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .toggle-pill {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      background: var(--bg);
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid #e5dfd3;
-      cursor: pointer;
-      white-space: nowrap;
-      color: var(--ink);
-    }
-
-    .controls {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 14px;
+      gap: 4px;
       background: var(--surface);
-      color: var(--ink);
-      padding: 9px 6px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 800;
+      padding: 8px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      touch-action: none;
+    }
+    .cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      box-shadow: 0 3px 8px rgba(58, 50, 43, 0.07), inset 0 0 0 1px var(--border);
+      font-size: 1.15rem;
+      user-select: none;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+    .cell.sushi {
+      border-color: #111;
+      box-shadow: inset 0 0 0 2px #fff;
+    }
+    .cell.mark-x {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: rgba(30, 25, 20, 0.72);
+    }
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    button.act {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-weight: 600;
       cursor: pointer;
     }
-
-    .btn:active:not(:disabled) { transform: translateY(1px); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .btn-primary {
+    button.primary {
       background: var(--accent);
-      color: #ffffff;
+      color: #fff;
+      border: none;
     }
-
-    .timer {
+    .footer-info {
+      margin-top: 10px;
       text-align: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: #8c7e70;
+      font-size: 0.85rem;
+      color: var(--muted);
     }
-
-    .hidden { display: none !important; }
-
-    /* モーダル */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
-    .modal-card {
-      background: #ffffff;
-      border-radius: 22px;
-      width: 100%;
-      max-width: 370px;
-      padding: 20px;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.2);
-    }
-
-    .legend-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: var(--bg);
-      padding: 10px;
-      border-radius: 14px;
-      margin: 12px 0;
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: #ffffff;
-      padding: 5px 8px;
-      border-radius: 10px;
-      border: 1px solid #ebe5dc;
+    .msg {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      min-height: 1.3em;
     }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
-      <button id="btn-new-top" class="icon-btn" type="button" title="新しい盤面">↻</button>
-      <div class="title-wrap">
-        <svg viewBox="0 0 36 36" width="26" height="26">
-          <rect x="6" y="18" width="24" height="10" rx="5" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/>
-          <path d="M5 18C5 11 31 11 31 18C31 21 5 21 5 18Z" fill="#ef4444"/>
-          <path d="M10 14.5Q18 13 26 14.5" stroke="#fca5a5" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-        </svg>
-        <h1>お寿司を探せ</h1>
-      </div>
-      <button id="btn-help" class="icon-btn" type="button" title="遊び方">?</button>
+      <h1>🍣 お寿司を探せ</h1>
+      <button class="help-btn" id="helpBtn" type="button" aria-label="遊び方">?</button>
     </header>
 
     <div class="status-row">
-      <div class="pill">
-        <span style="color:var(--muted)">残り</span>
-        <span id="remaining-count" style="font-size:17px;font-weight:900">8皿</span>
-      </div>
-      <button id="btn-hint" class="pill hint-btn" type="button">
-        <span>💡 ヒント</span>
-      </button>
+      <div class="pill" id="remainText">残り 8皿</div>
+      <button class="hint-btn" id="hintBtn" type="button">💡 ヒント</button>
     </div>
 
-    <div class="card rules">
-      <div><span style="width:13px;height:13px;border-radius:3px;background:#fdd835;border:1px solid #eab308;display:inline-block"></span>1色に1つ</div>
-      <div><span style="color:#8c7e70;font-weight:900">行列</span>縦横に1つずつ</div>
-      <div><span style="color:#ef4444;font-weight:900">✕</span>斜めも隣接不可</div>
+    <div class="rules">
+      <span>🟨 1色に1つ</span>
+      <span>行列 縦横に1つずつ</span>
+      <span>× 斜めも隣接不可</span>
     </div>
 
-    <div class="board-frame">
-      <div id="grid-board" class="grid-board"></div>
-      <div id="toast" class="toast"></div>
-    </div>
-
-    <!-- クリア祝福バナー（盤面を隠さない） -->
-    <div id="clear-banner" class="card clear-box hidden">
-      <div style="font-weight:900;font-size:15px;color:#065f46">へいお待ち！全8品そろいました！</div>
-      <div id="clear-time" style="font-size:12px;font-weight:700;color:#047857;margin-top:2px">クリアタイム: 00:00</div>
-      <div class="clear-actions">
-        <button id="btn-retry" class="btn" type="button" style="padding:8px">同じ盤面で再挑戦</button>
-        <button id="btn-next" class="btn btn-primary" type="button" style="padding:8px">新しい盤面へ</button>
-      </div>
-    </div>
-
-    <!-- オンデマンド論理ヒント表示 -->
-    <div id="hint-banner" class="card hint-box hidden">
-      <div style="flex:1">
-        <div style="display:flex;align-items:flex-start;gap:7px">
-          <span id="hint-tag" class="hint-tag">次の1手</span>
-          <span id="hint-text" style="font-size:12.5px;font-weight:700;line-height:1.45"></span>
-        </div>
-        <div class="hint-legend">
-          <span>🟨 注目エリア・列行</span>
-          <span id="hint-elim-legend">🟥 「✕」にできるマス</span>
-        </div>
-      </div>
-      <button id="btn-close-hint" type="button" style="border:none;background:none;font-weight:900;color:#8c7e70;cursor:pointer;padding:2px 4px">✕</button>
-    </div>
-
-    <div class="card guide-bar">
-      <span><b style="color:var(--accent)">ダブルタップ</b>で配置／解除、なぞりで「✕」</span>
-      <label class="toggle-pill">
-        <input id="auto-x" type="checkbox" checked style="accent-color:var(--accent);margin:0" />
-        <span>確定時自動✕</span>
-      </label>
-    </div>
+    <div class="board" id="board"></div>
 
     <div class="controls">
-      <button id="btn-undo" class="btn" type="button"><span>↩</span><span>1手戻す</span></button>
-      <button id="btn-clear" class="btn" type="button"><span>🗑</span><span>全消去</span></button>
-      <button id="btn-new" class="btn btn-primary" type="button"><span>≫</span><span>新しい盤面</span></button>
+      <span>ダブルタップで配置/解除、なぞりで「×」</span>
+      <label><input type="checkbox" id="autoX" checked /> 確定時自動×</label>
     </div>
 
-    <div class="timer">経過時間: <span id="timer-display">00:00</span></div>
-  </div>
-
-  <!-- 遊び方モーダル -->
-  <div id="help-modal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div style="text-align:center;font-weight:900;font-size:17px">遊び方と8つのネタ・アイテム</div>
-      <div id="legend-grid" class="legend-grid"></div>
-      <div style="font-size:12px;font-weight:700;color:#5c5046;line-height:1.6;display:flex;flex-direction:column;gap:6px">
-        <div>① <b>各行（横）・各列（縦）・8つの色エリア</b>に1つずつ入ります。</div>
-        <div>② お寿司同士は<b>上下左右・斜め1マス</b>に隣接しません（矛盾は赤枠で表示）。</div>
-        <div>③ 迷ったら<b>「💡 ヒント」</b>を押すと、注目場所と除外できるマスを表示します。</div>
-      </div>
-      <button id="close-help" class="btn" type="button" style="width:100%;margin-top:14px;background:#3a322b;color:#fff;padding:10px">とじる</button>
+    <div class="actions">
+      <button class="act" id="undoBtn" type="button">↩ 1手戻す</button>
+      <button class="act" id="clearBtn" type="button">🗑 全消去</button>
+      <button class="act primary" id="newBoardBtn" type="button">≫ 新しい盤面</button>
     </div>
+
+    <div class="msg" id="msg"></div>
+    <div class="footer-info" id="timerText">経過時間: 00.0s</div>
   </div>
 
   <script>
     const SIZE = 8;
-    const REGIONS = [
-      { color: '赤', name: 'マグロ',   bg: '#ef5350' },
-      { color: '橙', name: 'サーモン', bg: '#ffa726' },
-      { color: '桃', name: 'タコ',     bg: '#f472b6' },
-      { color: '黄', name: '玉子',     bg: '#fdd835' },
-      { color: '緑', name: 'お茶',     bg: '#22c55e' },
-      { color: '水', name: 'お冷',     bg: '#29b6f6' },
-      { color: '青', name: 'お箸',     bg: '#3b82f6' },
-      { color: '紫', name: '醤油皿',   bg: '#a855f7' }
+    const COLORS = [
+      "#4f86f7", "#2ecc71", "#e74c3c", "#f1c40f",
+      "#f39c12", "#9b59b6", "#3498db", "#ff7eb6"
+    ];
+    const PRESET_REGIONS = [
+      [
+        [0,0,2,2,2,2,2,4],
+        [1,1,2,2,2,2,2,4],
+        [1,1,3,3,3,3,3,2],
+        [1,1,3,3,3,3,4,4],
+        [1,1,3,3,3,5,4,4],
+        [1,1,5,5,5,5,6,7],
+        [1,1,5,5,5,5,6,7],
+        [1,5,5,5,5,5,6,7]
+      ],
+      [
+        [0,0,0,1,1,2,2,2],
+        [0,3,3,1,1,2,4,2],
+        [0,3,3,3,1,4,4,2],
+        [5,5,3,6,6,4,7,7],
+        [5,5,6,6,6,4,7,7],
+        [5,3,6,2,6,4,4,7],
+        [5,3,2,2,2,1,1,7],
+        [5,3,3,2,1,1,1,7]
+      ]
     ];
 
-    // 8種類のカスタムSVGイラスト（お箸は箸置き、お茶は濃い湯のみ、桃はタコ）
-    const ITEM_SVGS = [
-      // 0: 赤 -> マグロ
-      `<svg viewBox="0 0 44 44" width="88%" height="88%">
-        <rect x="9" y="22" width="26" height="12" rx="6" fill="#fff" stroke="#e2e8f0" stroke-width="1.2"/>
-        <path d="M6 22C6 13 38 13 38 22C38 26 6 26 6 22Z" fill="#dc2626"/>
-        <path d="M8 20C12 14.5 32 14.5 36 20C32 22.5 12 22.5 8 20Z" fill="#ef4444"/>
-        <path d="M12 17.5Q22 15.5 32 17.5" stroke="#fca5a5" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-      </svg>`,
-      // 1: 橙 -> サーモン
-      `<svg viewBox="0 0 44 44" width="88%" height="88%">
-        <rect x="9" y="22" width="26" height="12" rx="6" fill="#fff" stroke="#e2e8f0" stroke-width="1.2"/>
-        <path d="M6 22C6 13 38 13 38 22C38 26 6 26 6 22Z" fill="#f97316"/>
-        <path d="M8 20C12 14.5 32 14.5 36 20C32 22.5 12 22.5 8 20Z" fill="#fb923c"/>
-        <path d="M13 15.5L16 22.5M19 14.8L22 23M25 14.8L28 22.5M31 15.8L33 21.5" stroke="#ffedd5" stroke-width="1.7" stroke-linecap="round"/>
-      </svg>`,
-      // 2: 桃 -> タコ（吸盤付き）
-      `<svg viewBox="0 0 44 44" width="88%" height="88%">
-        <rect x="9" y="23" width="26" height="11" rx="5.5" fill="#fff" stroke="#e2e8f0" stroke-width="1.2"/>
-        <path d="M6 22C6 13.5 38 13.5 38 22C38 25.5 6 25.5 6 22Z" fill="#f8fafc" stroke="#f472b6" stroke-width="1.3"/>
-        <path d="M7 20.5C11 14 33 14 37 20.5C33 18.5 11 18.5 7 20.5Z" fill="#ec4899"/>
-        <circle cx="13" cy="22.5" r="1.7" fill="#fbcfe8" stroke="#db2777" stroke-width="0.9"/>
-        <circle cx="19" cy="22.5" r="1.7" fill="#fbcfe8" stroke="#db2777" stroke-width="0.9"/>
-        <circle cx="25" cy="22.5" r="1.7" fill="#fbcfe8" stroke="#db2777" stroke-width="0.9"/>
-        <circle cx="31" cy="22.5" r="1.7" fill="#fbcfe8" stroke="#db2777" stroke-width="0.9"/>
-      </svg>`,
-      // 3: 黄 -> 玉子
-      `<svg viewBox="0 0 44 44" width="88%" height="88%">
-        <rect x="10" y="23" width="24" height="11" rx="5.5" fill="#fff" stroke="#e2e8f0" stroke-width="1.2"/>
-        <rect x="7" y="14" width="30" height="11" rx="4" fill="#facc15" stroke="#eab308" stroke-width="1"/>
-        <rect x="18.5" y="13.5" width="7" height="20.5" rx="1.5" fill="#1e293b"/>
-      </svg>`,
-      // 4: 緑 -> お茶（濃い色の陶器湯のみ＋緑茶）
-      `<svg viewBox="0 0 44 44" width="88%" height="88%">
-        <path d="M11.5 13H32.5L30.2 33.5C30 35.6 27.5 37 22 37C16.5 37 14 35.6 13.8 33.5Z" fill="#1e293b" stroke="#0f172a" stroke-width="1.2"/>
-        <path d="M12.5 21H31.5" stroke="#64748b" stroke-width="1.2" opacity="0.6"/>
-        <path d="M13 28.5H31" stroke="#94a3b8" stroke-width="1.1" opacity="0.45"/>
-        <ellipse cx="22" cy="13.5" rx="10.5" ry="3.3" fill="#334155"/>
-        <ellipse cx="22" cy="14" rx="8.6" ry="2.4" fill="#16a34a"/>
-        <path d="M18 9.2Q17 7.2 18.5 5.2M25 9.2Q24 7.2 25.5 5.2" stroke="#94a3b8" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-      </svg>`,
-      // 5: 水 -> お冷
-      `<svg viewBox="0 0 44 44" width="88%" height="88%">
-        <path d="M12 10H32L29.5 35C29.3 36.5 27.5 37.5 22 37.5C16.5 37.5 14.7 36.5 14.5 35Z" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1.4"/>
-        <path d="M13.2 18H30.8L29.2 34.5C29 35.8 27 36.5 22 36.5C17 36.5 15 35.8 14.8 34.5Z" fill="#38bdf8" opacity="0.85"/>
-        <rect x="16" y="15.5" width="5.5" height="5.5" rx="1.2" transform="rotate(-12 18.5 18)" fill="#fff" stroke="#7dd3fc" stroke-width="0.9"/>
-        <rect x="22.5" y="17" width="5" height="5" rx="1.2" transform="rotate(14 25 19.5)" fill="#fff" stroke="#7dd3fc" stroke-width="0.9"/>
-      </svg>`,
-      // 6: 青 -> お箸（箸置きに置かれたお箸）
-      `<svg viewBox="0 0 44 44" width="88%" height="88%">
-        <!-- 陶器の箸置き（くぼみ付き） -->
-        <path d="M8 25.5C10.5 24 14.5 24 17 25.5L18 30.5H7Z" fill="#2563eb" stroke="#1d4ed8" stroke-width="1"/>
-        <path d="M9.5 25.2Q12.5 26.8 15.5 25.2" stroke="#93c5fd" stroke-width="1.2" fill="none"/>
-        <!-- 箸置きの上に横たわる2本の木製お箸 -->
-        <polygon points="5,20.2 39,19.2 39,20.6 5,21.8" fill="#d97706"/>
-        <polygon points="5,23.2 39,22.2 39,23.6 5,24.8" fill="#b45309"/>
-        <!-- 持ち手側の塗り装飾 -->
-        <rect x="31" y="19.1" width="8" height="1.6" rx="0.6" fill="#1e293b"/>
-        <rect x="31" y="22.1" width="8" height="1.6" rx="0.6" fill="#1e293b"/>
-      </svg>`,
-      // 7: 紫 -> 醤油皿
-      `<svg viewBox="0 0 44 44" width="88%" height="88%">
-        <ellipse cx="22" cy="27.5" rx="15.5" ry="7.5" fill="#cbd5e1"/>
-        <ellipse cx="22" cy="24.5" rx="16.5" ry="8.5" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>
-        <ellipse cx="22" cy="24.5" rx="12.8" ry="6.2" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.9"/>
-        <ellipse cx="22" cy="25" rx="11.2" ry="5.1" fill="#3b170b"/>
-        <ellipse cx="22" cy="24.7" rx="10" ry="4.3" fill="#5c2310"/>
-        <path d="M15.5 23.2Q20 21.5 25.5 22.8" stroke="#fca5a5" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.65"/>
-      </svg>`
-    ];
-
-    const CROSS_SVG = `<svg viewBox="0 0 32 32" width="54%" height="54%" style="pointer-events:none"><path d="M8 8L24 24M24 8L8 24" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/></svg>`;
-
-    let regionGrid = [];
-    let solutionCols = [];
-    let cellState = [];
+    let regions = PRESET_REGIONS[0];
+    // 0: empty, 1: sushi, 2: x
+    let state = Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
     let history = [];
-    let isCleared = false;
-    let seconds = 0;
-    let timerId = null;
-
-    let dragging = false;
-    let dragMode = null;
-    let dragChanged = false;
     let lastTap = { r: -1, c: -1, t: 0 };
+    let isDraggingX = false;
+    let startTime = performance.now();
+    let timerId = null;
+    let cleared = false;
 
-    const gridEl = document.getElementById('grid-board');
-    const remEl = document.getElementById('remaining-count');
-    const timerEl = document.getElementById('timer-display');
-    const toastEl = document.getElementById('toast');
-    const autoXEl = document.getElementById('auto-x');
-    const hintBannerEl = document.getElementById('hint-banner');
-    const hintTagEl = document.getElementById('hint-tag');
-    const hintTextEl = document.getElementById('hint-text');
-    const hintElimLegendEl = document.getElementById('hint-elim-legend');
-    const clearBannerEl = document.getElementById('clear-banner');
-    const clearTimeEl = document.getElementById('clear-time');
+    const boardEl = document.getElementById("board");
+    const remainEl = document.getElementById("remainText");
+    const msgEl = document.getElementById("msg");
+    const timerEl = document.getElementById("timerText");
+    const autoXEl = document.getElementById("autoX");
 
-    // --- 高速一意解＆論理可解パズル生成 ---
-    function countSolutions(grid, limit = 2) {
-      let count = 0;
-      function dfs(r, colMask, colorMask, prevCol) {
-        if (count >= limit) return;
-        if (r === SIZE) { count++; return; }
-        for (let c = 0; c < SIZE; c++) {
-          if ((colMask & (1 << c)) || (prevCol !== -1 && Math.abs(c - prevCol) <= 1)) continue;
-          const color = grid[r][c];
-          if (colorMask & (1 << color)) continue;
-          dfs(r + 1, colMask | (1 << c), colorMask | (1 << color), c);
-        }
-      }
-      dfs(0, 0, 0, -1);
-      return count;
-    }
-
-    function canSolveByLogic(grid) {
-      const b = Array.from({ length: SIZE }, () => new Uint8Array(SIZE));
-      let placed = 0;
-
-      function place(r, c) {
-        if (b[r][c] !== 0) return false;
-        b[r][c] = 2;
-        placed++;
-        const colId = grid[r][c];
-        for (let rr = 0; rr < SIZE; rr++) {
-          for (let cc = 0; cc < SIZE; cc++) {
-            if (rr === r && cc === c) continue;
-            if (rr === r || cc === c || grid[rr][cc] === colId || (Math.abs(rr - r) <= 1 && Math.abs(cc - c) <= 1)) {
-              if (b[rr][cc] === 2) return false;
-              b[rr][cc] = 1;
-            }
-          }
-        }
-        return true;
-      }
-
-      let moved = true;
-      while (moved && placed < SIZE) {
-        moved = false;
-        for (let r = 0; r < SIZE; r++) {
-          const emp = [];
-          let has = false;
-          for (let c = 0; c < SIZE; c++) {
-            if (b[r][c] === 2) has = true;
-            else if (b[r][c] === 0) emp.push([r, c]);
-          }
-          if (!has) {
-            if (!emp.length) return false;
-            if (emp.length === 1) { if (!place(emp[0][0], emp[0][1])) return false; moved = true; continue; }
-            const cs = new Set(emp.map(([rr, cc]) => grid[rr][cc]));
-            if (cs.size === 1) {
-              const oc = [...cs][0];
-              for (let rr = 0; rr < SIZE; rr++) if (rr !== r)
-                for (let cc = 0; cc < SIZE; cc++) if (grid[rr][cc] === oc && b[rr][cc] === 0) { b[rr][cc] = 1; moved = true; }
-            }
-          }
-        }
-        for (let c = 0; c < SIZE; c++) {
-          const emp = [];
-          let has = false;
-          for (let r = 0; r < SIZE; r++) {
-            if (b[r][c] === 2) has = true;
-            else if (b[r][c] === 0) emp.push([r, c]);
-          }
-          if (!has) {
-            if (!emp.length) return false;
-            if (emp.length === 1) { if (!place(emp[0][0], emp[0][1])) return false; moved = true; continue; }
-            const cs = new Set(emp.map(([rr, cc]) => grid[rr][cc]));
-            if (cs.size === 1) {
-              const oc = [...cs][0];
-              for (let cc = 0; cc < SIZE; cc++) if (cc !== c)
-                for (let rr = 0; rr < SIZE; rr++) if (grid[rr][cc] === oc && b[rr][cc] === 0) { b[rr][cc] = 1; moved = true; }
-            }
-          }
-        }
-        for (let color = 0; color < SIZE; color++) {
-          const emp = [];
-          let has = false;
-          for (let r = 0; r < SIZE; r++)
-            for (let c = 0; c < SIZE; c++) if (grid[r][c] === color) {
-              if (b[r][c] === 2) has = true;
-              else if (b[r][c] === 0) emp.push([r, c]);
-            }
-          if (!has) {
-            if (!emp.length) return false;
-            if (emp.length === 1) { if (!place(emp[0][0], emp[0][1])) return false; moved = true; continue; }
-            const rs = new Set(emp.map(x => x[0]));
-            if (rs.size === 1) {
-              const tr = [...rs][0];
-              for (let c = 0; c < SIZE; c++) if (grid[tr][c] !== color && b[tr][c] === 0) { b[tr][c] = 1; moved = true; }
-            }
-            const cs = new Set(emp.map(x => x[1]));
-            if (cs.size === 1) {
-              const tc = [...cs][0];
-              for (let r = 0; r < SIZE; r++) if (grid[r][tc] !== color && b[r][tc] === 0) { b[r][tc] = 1; moved = true; }
-            }
-          }
-        }
-      }
-      return placed === SIZE;
-    }
-
-    function generatePlacement() {
-      const cols = new Array(SIZE).fill(-1);
-      function solve(r, mask, prev) {
-        if (r === SIZE) return true;
-        const cand = [];
-        for (let c = 0; c < SIZE; c++) {
-          if (!(mask & (1 << c)) && (prev === -1 || Math.abs(c - prev) > 1)) cand.push(c);
-        }
-        for (let i = cand.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [cand[i], cand[j]] = [cand[j], cand[i]];
-        }
-        for (const c of cand) {
-          cols[r] = c;
-          if (solve(r + 1, mask | (1 << c), c)) return true;
-        }
-        return false;
-      }
-      solve(0, 0, -1);
-      return cols;
-    }
-
-    function growRegions(cols) {
-      const grid = Array.from({ length: SIZE }, () => new Int8Array(SIZE).fill(-1));
-      const front = Array.from({ length: SIZE }, () => []);
-      const order = [0, 1, 2, 3, 4, 5, 6, 7].sort(() => Math.random() - 0.5);
-      const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
-
-      for (let r = 0; r < SIZE; r++) {
-        const cid = order[r];
-        grid[r][cols[r]] = cid;
-        front[cid].push([r, cols[r]]);
-      }
-
-      let left = 56;
-      while (left > 0) {
-        const active = [];
-        for (let i = 0; i < SIZE; i++) if (front[i].length) active.push(i);
-        if (!active.length) break;
-        active.sort((a, b) => front[a].length - front[b].length);
-        const cid = active[Math.floor(Math.pow(Math.random(), 1.3) * active.length)];
-        const f = front[cid];
-        const idx = Math.floor(Math.random() * f.length);
-        const [r, c] = f[idx];
-        const nb = [];
-        for (const [dr, dc] of dirs) {
-          const nr = r + dr, nc = c + dc;
-          if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && grid[nr][nc] === -1) nb.push([nr, nc]);
-        }
-        if (!nb.length) f.splice(idx, 1);
-        else {
-          const [nr, nc] = nb[Math.floor(Math.random() * nb.length)];
-          grid[nr][nc] = cid;
-          f.push([nr, nc]);
-          left--;
-        }
-      }
-      return grid;
-    }
-
-    function createPuzzle() {
-      for (let i = 0; i < 6000; i++) {
-        const cols = generatePlacement();
-        const grid = growRegions(cols);
-        if (countSolutions(grid, 2) === 1 && canSolveByLogic(grid)) return { grid, cols };
-      }
-      while (true) {
-        const cols = generatePlacement();
-        const grid = growRegions(cols);
-        if (countSolutions(grid, 2) === 1) return { grid, cols };
-      }
-    }
-
-    // --- ゲーム進行・UI ---
-    function initNewGame() {
-      const p = createPuzzle();
-      regionGrid = p.grid;
-      solutionCols = p.cols;
-      resetBoard();
-      startTimer();
-    }
-
-    function resetBoard() {
-      cellState = Array.from({ length: SIZE }, () => new Uint8Array(SIZE));
-      history = [];
-      isCleared = false;
-      hideHint();
-      clearBannerEl.classList.add('hidden');
-      renderBoard();
-      updateUI();
-    }
-
-    function startTimer() {
-      clearInterval(timerId);
-      seconds = 0;
-      timerEl.textContent = '00:00';
-      timerId = setInterval(() => {
-        if (!isCleared) {
-          seconds++;
-          timerEl.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
-        }
-      }, 1000);
-    }
-
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add('show');
-      clearTimeout(toastEl._t);
-      toastEl._t = setTimeout(() => toastEl.classList.remove('show'), 1500);
-    }
-
-    function clearHighlights() {
-      for (const el of gridEl.children) el.classList.remove('hint-focus', 'hint-eliminate');
-    }
-
-    function hideHint() {
-      hintBannerEl.classList.add('hidden');
-      clearHighlights();
+    function cloneState(s) {
+      return s.map(row => row.slice());
     }
 
     function pushHistory() {
-      history.push(cellState.map(r => new Uint8Array(r)));
-      if (history.length > 60) history.shift();
+      history.push(cloneState(state));
+      if (history.length > 100) history.shift();
     }
 
-    function undo() {
-      if (!history.length || isCleared) return;
-      cellState = history.pop();
-      clearHighlights();
-      renderBoard();
-      updateUI();
-    }
-
-    function getConflicts() {
-      const placed = [];
-      for (let r = 0; r < SIZE; r++)
-        for (let c = 0; c < SIZE; c++)
-          if (cellState[r][c] === 2) placed.push({ r, c, col: regionGrid[r][c] });
-
-      const set = new Set();
-      for (let i = 0; i < placed.length; i++) {
-        for (let j = i + 1; j < placed.length; j++) {
-          const a = placed[i], b = placed[j];
-          if (a.r === b.r || a.c === b.c || a.col === b.col || (Math.abs(a.r - b.r) <= 1 && Math.abs(a.c - b.c) <= 1)) {
-            set.add(`${a.r},${a.c}`);
-            set.add(`${b.r},${b.c}`);
-          }
-        }
-      }
-      return { placed, set };
-    }
-
-    function updateUI() {
-      const { placed, set } = getConflicts();
-      remEl.textContent = `${Math.max(0, SIZE - placed.length)}皿`;
-
+    function countSushi() {
+      let n = 0;
       for (let r = 0; r < SIZE; r++) {
         for (let c = 0; c < SIZE; c++) {
-          const cell = gridEl.children[r * SIZE + c];
-          if (cell) cell.classList.toggle('conflict', set.has(`${r},${c}`));
+          if (state[r][c] === 1) n++;
         }
       }
+      return n;
+    }
 
-      document.getElementById('btn-undo').disabled = !history.length || isCleared;
+    function isAdjacent(r1, c1, r2, c2) {
+      return Math.abs(r1 - r2) <= 1 && Math.abs(c1 - c2) <= 1 && !(r1 === r2 && c1 === c2);
+    }
 
-      if (placed.length === SIZE && set.size === 0 && !isCleared) {
-        isCleared = true;
-        hideHint();
-        clearTimeEl.textContent = `クリアタイム: ${timerEl.textContent}`;
-        clearBannerEl.classList.remove('hidden');
-        document.getElementById('btn-undo').disabled = true;
+    function applyAutoXAround(r, c) {
+      if (!autoXEl.checked) return;
+      for (let i = 0; i < SIZE; i++) {
+        if (i !== c && state[r][i] === 0) state[r][i] = 2;
+        if (i !== r && state[i][c] === 0) state[i][c] = 2;
+      }
+      const reg = regions[r][c];
+      for (let rr = 0; rr < SIZE; rr++) {
+        for (let cc = 0; cc < SIZE; cc++) {
+          if ((regions[rr][cc] === reg || isAdjacent(r, c, rr, cc)) && state[rr][cc] === 0) {
+            state[rr][cc] = 2;
+          }
+        }
       }
     }
 
-    function renderBoard() {
-      const frag = document.createDocumentFragment();
+    function checkBoard() {
+      const sushis = [];
       for (let r = 0; r < SIZE; r++) {
         for (let c = 0; c < SIZE; c++) {
-          const cid = regionGrid[r][c];
-          const st = cellState[r][c];
-          const div = document.createElement('div');
-          div.className = 'cell';
-          div.dataset.r = r;
-          div.dataset.c = c;
-          div.style.backgroundColor = REGIONS[cid].bg;
-
-          if (r === 0 || regionGrid[r - 1][c] !== cid) div.style.borderTop = '1.5px solid rgba(255,255,255,0.48)';
-          if (c === 0 || regionGrid[r][c - 1] !== cid) div.style.borderLeft = '1.5px solid rgba(255,255,255,0.48)';
-          if (r === SIZE - 1 || regionGrid[r + 1][c] !== cid) div.style.borderBottom = '1.5px solid rgba(0,0,0,0.16)';
-          if (c === SIZE - 1 || regionGrid[r][c + 1] !== cid) div.style.borderRight = '1.5px solid rgba(0,0,0,0.16)';
-
-          if (st === 1) div.innerHTML = CROSS_SVG;
-          else if (st === 2) div.innerHTML = `<div class="badge">${ITEM_SVGS[cid]}</div>`;
-          frag.appendChild(div);
+          if (state[r][c] === 1) sushis.push([r, c]);
         }
       }
-      gridEl.innerHTML = '';
-      gridEl.appendChild(frag);
-    }
-
-    function updateCell(r, c) {
-      const cell = gridEl.children[r * SIZE + c];
-      if (!cell) return;
-      cell.classList.remove('hint-focus', 'hint-eliminate');
-      const st = cellState[r][c];
-      cell.innerHTML = st === 1 ? CROSS_SVG : st === 2 ? `<div class="badge">${ITEM_SVGS[regionGrid[r][c]]}</div>` : '';
-    }
-
-    // --- 操作イベント ---
-    function toggleSushi(r, c) {
-      if (isCleared) return;
-      pushHistory();
-      if (cellState[r][c] === 2) {
-        cellState[r][c] = 0;
-      } else {
-        cellState[r][c] = 2;
-        if (autoXEl.checked) {
-          const cid = regionGrid[r][c];
-          for (let rr = 0; rr < SIZE; rr++) {
-            for (let cc = 0; cc < SIZE; cc++) {
-              if (cellState[rr][cc] === 0 && (rr === r || cc === c || regionGrid[rr][cc] === cid || (Math.abs(rr - r) <= 1 && Math.abs(cc - c) <= 1))) {
-                cellState[rr][cc] = 1;
-              }
-            }
+      if (sushis.length > SIZE) return "お寿司は最大8皿までです";
+      const rows = new Set(), cols = new Set(), regs = new Set();
+      for (let i = 0; i < sushis.length; i++) {
+        const [r, c] = sushis[i];
+        if (rows.has(r) || cols.has(c) || regs.has(regions[r][c])) {
+          return "行・列・同じ色には1つずつです";
+        }
+        for (let j = i + 1; j < sushis.length; j++) {
+          const [r2, c2] = sushis[j];
+          if (isAdjacent(r, c, r2, c2)) {
+            return "斜めを含む隣接マスには置けません";
           }
         }
+        rows.add(r); cols.add(c); regs.add(regions[r][c]);
       }
-      clearHighlights();
-      renderBoard();
-      updateUI();
+      if (sushis.length === SIZE) {
+        cleared = true;
+        return "🎉 クリア！おめでとうございます！";
+      }
+      return "";
     }
 
-    gridEl.addEventListener('pointerdown', (e) => {
-      if (isCleared) return;
-      const cell = e.target.closest('.cell');
-      if (!cell) return;
-      const r = +cell.dataset.r, c = +cell.dataset.c;
+    function render() {
+      remainEl.textContent = `残り ${Math.max(0, SIZE - countSushi())}皿`;
+      msgEl.textContent = checkBoard();
 
-      if (e.button === 2) { toggleSushi(r, c); return; }
-
-      const now = Date.now();
-      if (lastTap.r === r && lastTap.c === c && now - lastTap.t < 320) {
-        lastTap = { r: -1, c: -1, t: 0 };
-        if (cellState[r][c] === 1 && history.length) cellState = history.pop();
-        toggleSushi(r, c);
-        return;
-      }
-      lastTap = { r, c, t: now };
-      if (cellState[r][c] === 2) return;
-
-      dragging = true;
-      dragChanged = false;
-      pushHistory();
-      if (cellState[r][c] === 0) { dragMode = 'add'; cellState[r][c] = 1; dragChanged = true; }
-      else if (cellState[r][c] === 1) { dragMode = 'rem'; cellState[r][c] = 0; dragChanged = true; }
-      updateCell(r, c);
-      updateUI();
-    });
-
-    gridEl.addEventListener('pointermove', (e) => {
-      if (!dragging || isCleared) return;
-      const el = document.elementFromPoint(e.clientX, e.clientY);
-      const cell = el && el.closest('.cell');
-      if (!cell) return;
-      const r = +cell.dataset.r, c = +cell.dataset.c;
-      if (cellState[r][c] === 2) return;
-
-      if (dragMode === 'add' && cellState[r][c] === 0) { cellState[r][c] = 1; dragChanged = true; updateCell(r, c); }
-      else if (dragMode === 'rem' && cellState[r][c] === 1) { cellState[r][c] = 0; dragChanged = true; updateCell(r, c); }
-    });
-
-    window.addEventListener('pointerup', () => {
-      if (dragging) {
-        dragging = false;
-        if (!dragChanged && history.length) history.pop();
-        updateUI();
-      }
-    });
-
-    gridEl.addEventListener('contextmenu', e => e.preventDefault());
-
-    // --- 視覚＋論理ヒント ---
-    function showHint(tag, text, { warn = false, focus = [], elim = [] } = {}) {
-      hintBannerEl.classList.remove('hidden');
-      hintBannerEl.classList.toggle('warn', warn);
-      hintTagEl.textContent = tag;
-      hintTextEl.textContent = text;
-      hintElimLegendEl.style.display = elim.length ? 'inline' : 'none';
-
-      clearHighlights();
-      for (const [r, c] of focus) gridEl.children[r * SIZE + c]?.classList.add('hint-focus');
-      for (const [r, c] of elim) gridEl.children[r * SIZE + c]?.classList.add('hint-eliminate');
-    }
-
-    const labelOf = id => `${REGIONS[id].color}（${REGIONS[id].name}）`;
-    const listOf = ids => [...new Set(ids)].map(labelOf).join('・');
-
-    function requestHint() {
-      if (isCleared) return;
-
-      // 1. 誤配置の指摘
+      boardEl.innerHTML = "";
       for (let r = 0; r < SIZE; r++) {
         for (let c = 0; c < SIZE; c++) {
-          if (cellState[r][c] === 2 && solutionCols[r] !== c) {
-            showHint('配置の確認', `${r + 1}行目・${c + 1}列目の「${labelOf(regionGrid[r][c])}」は正解と異なります。ダブルタップで外せます。`, { warn: true, focus: [[r, c]] });
-            return;
-          }
-        }
-      }
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          cell.style.backgroundColor = COLORS[regions[r][c]];
+          cell.dataset.r = r;
+          cell.dataset.c = c;
 
-      const rows = Array.from({ length: SIZE }, (_, r) => {
-        const emp = [];
-        for (let c = 0; c < SIZE; c++) if (cellState[r][c] === 0) emp.push([r, c]);
-        return { r, has: cellState[r].includes(2), emp };
-      });
-      const cols = Array.from({ length: SIZE }, (_, c) => {
-        const emp = [];
-        let has = false;
-        for (let r = 0; r < SIZE; r++) {
-          if (cellState[r][c] === 2) has = true;
-          else if (cellState[r][c] === 0) emp.push([r, c]);
-        }
-        return { c, has, emp };
-      });
-      const colors = Array.from({ length: SIZE }, (_, id) => {
-        const emp = [];
-        let has = false;
-        for (let r = 0; r < SIZE; r++)
-          for (let c = 0; c < SIZE; c++) if (regionGrid[r][c] === id) {
-            if (cellState[r][c] === 2) has = true;
-            else if (cellState[r][c] === 0) emp.push([r, c]);
+          if (state[r][c] === 1) {
+            cell.classList.add("sushi");
+            cell.textContent = "🍣";
+          } else if (state[r][c] === 2) {
+            cell.classList.add("mark-x");
+            cell.textContent = "×";
           }
-        return { id, has, emp };
-      });
 
-      // 2. 残り1マス確定
-      for (const x of colors) if (!x.has && x.emp.length === 1) {
-        showHint('残り1マス', `「${labelOf(x.id)}」は空きマスが1つだけです。金枠のマスに確定できます。`, { focus: x.emp });
-        return;
-      }
-      for (const x of rows) if (!x.has && x.emp.length === 1) {
-        showHint('残り1マス', `${x.r + 1}行目は空きマスが1つだけです。金枠のマスに確定できます。`, { focus: x.emp });
-        return;
-      }
-      for (const x of cols) if (!x.has && x.emp.length === 1) {
-        showHint('残り1マス', `${x.c + 1}列目は空きマスが1つだけです。金枠のマスに確定できます。`, { focus: x.emp });
-        return;
-      }
-
-      // 3. 色の1行・1列閉じ込め
-      for (const x of colors) {
-        if (x.has || !x.emp.length) continue;
-        const rSet = new Set(x.emp.map(p => p[0]));
-        if (rSet.size === 1) {
-          const tr = [...rSet][0], elim = [], cIds = [];
-          for (let c = 0; c < SIZE; c++) if (regionGrid[tr][c] !== x.id && cellState[tr][c] === 0) { elim.push([tr, c]); cIds.push(regionGrid[tr][c]); }
-          if (elim.length) {
-            showHint('行の絞り込み', `「${labelOf(x.id)}」は${tr + 1}行目（金枠）にしか入れないため、同列の${listOf(cIds)}（赤破線）は「✕」にできます。`, { focus: x.emp, elim });
-            return;
-          }
-        }
-        const cSet = new Set(x.emp.map(p => p[1]));
-        if (cSet.size === 1) {
-          const tc = [...cSet][0], elim = [], cIds = [];
-          for (let r = 0; r < SIZE; r++) if (regionGrid[r][tc] !== x.id && cellState[r][tc] === 0) { elim.push([r, tc]); cIds.push(regionGrid[r][tc]); }
-          if (elim.length) {
-            showHint('列の絞り込み', `「${labelOf(x.id)}」は${tc + 1}列目（金枠）にしか入れないため、同じ列の${listOf(cIds)}（赤破線）は「✕」にできます。`, { focus: x.emp, elim });
-            return;
-          }
-        }
-      }
-
-      // 4. 2色×2列／2行ロック
-      const act = colors.filter(x => !x.has && x.emp.length);
-      for (let i = 0; i < act.length; i++) {
-        for (let j = i + 1; j < act.length; j++) {
-          const u = [...act[i].emp, ...act[j].emp];
-          const cs = new Set(u.map(p => p[1]));
-          if (cs.size === 2) {
-            const ca = [...cs].sort((a, b) => a - b), elim = [], cIds = [];
-            for (let r = 0; r < SIZE; r++) for (const c of ca) {
-              const cid = regionGrid[r][c];
-              if (cid !== act[i].id && cid !== act[j].id && cellState[r][c] === 0) { elim.push([r, c]); cIds.push(cid); }
-            }
-            if (elim.length) {
-              showHint('2列ロック', `「${labelOf(act[i].id)}」と「${labelOf(act[j].id)}」（金枠）で${ca[0] + 1}・${ca[1] + 1}列目が埋まるため、他色（赤破線）は「✕」にできます。`, { focus: u, elim });
+          cell.addEventListener("pointerdown", (e) => {
+            if (cleared) return;
+            const now = Date.now();
+            if (lastTap.r === r && lastTap.c === c && now - lastTap.t < 320) {
+              pushHistory();
+              state[r][c] = state[r][c] === 1 ? 0 : 1;
+              if (state[r][c] === 1) applyAutoXAround(r, c);
+              lastTap = { r: -1, c: -1, t: 0 };
+              render();
               return;
             }
-          }
-          const rs = new Set(u.map(p => p[0]));
-          if (rs.size === 2) {
-            const ra = [...rs].sort((a, b) => a - b), elim = [], cIds = [];
-            for (const r of ra) for (let c = 0; c < SIZE; c++) {
-              const cid = regionGrid[r][c];
-              if (cid !== act[i].id && cid !== act[j].id && cellState[r][c] === 0) { elim.push([r, c]); cIds.push(cid); }
+            lastTap = { r, c, t: now };
+            if (state[r][c] === 0) {
+              isDraggingX = true;
+              pushHistory();
+              state[r][c] = 2;
+              render();
             }
-            if (elim.length) {
-              showHint('2行ロック', `「${labelOf(act[i].id)}」と「${labelOf(act[j].id)}」（金枠）で${ra[0] + 1}・${ra[1] + 1}行目が埋まるため、他色（赤破線）は「✕」にできます。`, { focus: u, elim });
-              return;
+          });
+
+          cell.addEventListener("pointerenter", () => {
+            if (!isDraggingX || cleared) return;
+            if (state[r][c] === 0) {
+              state[r][c] = 2;
+              render();
             }
-          }
-        }
-      }
+          });
 
-      // 5. 行・列が1色に限定される場合
-      for (const x of rows) if (!x.has && x.emp.length > 1) {
-        const cs = new Set(x.emp.map(([r, c]) => regionGrid[r][c]));
-        if (cs.size === 1) {
-          const oc = [...cs][0], elim = [];
-          for (let r = 0; r < SIZE; r++) if (r !== x.r)
-            for (let c = 0; c < SIZE; c++) if (regionGrid[r][c] === oc && cellState[r][c] === 0) elim.push([r, c]);
-          if (elim.length) {
-            showHint('行の色限定', `${x.r + 1}行目の候補（金枠）はすべて「${labelOf(oc)}」なので、他の行の「${labelOf(oc)}」（赤破線）は「✕」にできます。`, { focus: x.emp, elim });
-            return;
-          }
+          boardEl.appendChild(cell);
         }
       }
-      for (const x of cols) if (!x.has && x.emp.length > 1) {
-        const cs = new Set(x.emp.map(([r, c]) => regionGrid[r][c]));
-        if (cs.size === 1) {
-          const oc = [...cs][0], elim = [];
-          for (let c = 0; c < SIZE; c++) if (c !== x.c)
-            for (let r = 0; r < SIZE; r++) if (regionGrid[r][c] === oc && cellState[r][c] === 0) elim.push([r, c]);
-          if (elim.length) {
-            showHint('列の色限定', `${x.c + 1}列目の候補（金枠）はすべて「${labelOf(oc)}」なので、他の列の「${labelOf(oc)}」（赤破線）は「✕」にできます。`, { focus: x.emp, elim });
-            return;
-          }
-        }
-      }
+    }
 
-      // 6. 置くと他が破綻するマスの先読み除外
+    window.addEventListener("pointerup", () => {
+      isDraggingX = false;
+    });
+
+    document.getElementById("undoBtn").addEventListener("click", () => {
+      if (history.length === 0) return;
+      state = history.pop();
+      cleared = false;
+      render();
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      pushHistory();
+      state = Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
+      cleared = false;
+      render();
+    });
+
+    document.getElementById("newBoardBtn").addEventListener("click", () => {
+      const idx = PRESET_REGIONS.indexOf(regions);
+      regions = PRESET_REGIONS[(idx + 1) % PRESET_REGIONS.length];
+      state = Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
+      history = [];
+      cleared = false;
+      startTime = performance.now();
+      render();
+    });
+
+    document.getElementById("hintBtn").addEventListener("click", () => {
       for (let r = 0; r < SIZE; r++) {
         for (let c = 0; c < SIZE; c++) {
-          if (cellState[r][c] !== 0) continue;
-          const col = regionGrid[r][c];
-          const breaks = rows.some(x => !x.has && x.r !== r && !x.emp.some(([er, ec]) => ec !== c && regionGrid[er][ec] !== col && (Math.abs(er - r) > 1 || Math.abs(ec - c) > 1)))
-            || cols.some(x => !x.has && x.c !== c && !x.emp.some(([er, ec]) => er !== r && regionGrid[er][ec] !== col && (Math.abs(er - r) > 1 || Math.abs(ec - c) > 1)))
-            || colors.some(x => !x.has && x.id !== col && !x.emp.some(([er, ec]) => er !== r && ec !== c && (Math.abs(er - r) > 1 || Math.abs(ec - c) > 1)));
-          if (breaks) {
-            showHint('先読み除外', `${r + 1}行目・${c + 1}列目（赤破線）に置くと他の行・列・色の置き場がなくなるため「✕」にできます。`, { elim: [[r, c]] });
+          if (state[r][c] === 0) {
+            pushHistory();
+            state[r][c] = 2;
+            render();
             return;
           }
         }
       }
-    }
+    });
 
-    // --- 初期化・イベント登録 ---
-    function buildLegend() {
-      const el = document.getElementById('legend-grid');
-      el.innerHTML = REGIONS.map((item, i) => `
-        <div class="legend-item">
-          <div style="width:28px;height:28px;border-radius:7px;background:${item.bg};display:flex;align-items:center;justify-content:center;flex-shrink:0">
-            <div style="width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,0.95);display:flex;align-items:center;justify-content:center">${ITEM_SVGS[i]}</div>
-          </div>
-          <div style="line-height:1.2">
-            <div style="font-size:10px;font-weight:700;color:#8c7e70">${item.color}色</div>
-            <div style="font-size:12px;font-weight:900">${item.name}</div>
-          </div>
-        </div>
-      `).join('');
-    }
+    document.getElementById("helpBtn").addEventListener("click", () => {
+      alert("各行・各列・各色に1つずつ🍣を置き、斜めを含む隣り合うマスには置かないルールです。ダブルタップで🍣、なぞりで×を付けられます。");
+    });
 
-    document.getElementById('btn-hint').onclick = requestHint;
-    document.getElementById('btn-close-hint').onclick = hideHint;
-    document.getElementById('btn-undo').onclick = undo;
-    document.getElementById('btn-clear').onclick = () => { resetBoard(); showToast('盤面をリセットしました'); };
-    document.getElementById('btn-new').onclick = () => { initNewGame(); showToast('新しい盤面を用意しました'); };
-    document.getElementById('btn-new-top').onclick = () => { initNewGame(); showToast('新しい盤面を用意しました'); };
-    document.getElementById('btn-retry').onclick = () => { resetBoard(); startTimer(); };
-    document.getElementById('btn-next').onclick = initNewGame;
-    document.getElementById('btn-help').onclick = () => document.getElementById('help-modal').classList.remove('hidden');
-    document.getElementById('close-help').onclick = () => document.getElementById('help-modal').classList.add('hidden');
+    timerId = setInterval(() => {
+      if (!cleared) {
+        const sec = ((performance.now() - startTime) / 1000).toFixed(1);
+        timerEl.textContent = `経過時間: ${sec}s`;
+      }
+    }, 200);
 
-    buildLegend();
-    initNewGame();
+    render();
   </script>
 </body>
 </html>
