@@ -428,18 +428,16 @@
       <div class="header-spacer" aria-hidden="true"></div>
       <div class="title-wrap">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="26" height="26" aria-hidden="true">
-          <circle cx="18" cy="18" r="16" fill="#fff" stroke="#cbd5e1" stroke-width="1.3"/>
-          <g transform="rotate(-45 18 18)">
-            <rect x="9" y="19" width="18" height="7.5" rx="3.7" fill="#fffdf9" stroke="#cbd5e1" stroke-width="0.9"/>
-            <path d="M7.5 19C7.5 13 28.5 13 28.5 19C28.5 21.3 7.5 21.3 7.5 19Z" fill="#ef4444"/>
-          </g>
+          <ellipse cx="18" cy="24" rx="13" ry="5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2"/>
+          <rect x="9" y="18.5" width="18" height="6.5" rx="3.2" fill="#fffdf9" stroke="#cbd5e1" stroke-width="0.9"/>
+          <path d="M8 18.5C8 12.5 28 12.5 28 18.5C28 20.8 8 20.8 8 18.5Z" fill="#ef4444"/>
         </svg>
         <h1>お寿司を探せ</h1>
       </div>
       <button id="btn-menu" class="icon-btn" type="button" title="盤面メニュー" aria-label="盤面メニュー">⚙️</button>
     </header>
 
-    <!-- ステータス行 -->
+    <!-- 残り皿数とヒントボタン -->
     <div class="status-row">
       <div class="pill">
         <span style="color:var(--muted)">残り</span>
@@ -535,6 +533,7 @@
 
   <script>
     // 盤面サイズおよび8色のネタ・アイテム定義
+    // 色名は「赤」「桃」「黄」「橙」「水色」「青」「緑」「紫」とし、表示時に「色」が重複しないようにする
     const SIZE = 8;
     const REGIONS = [
       { color: '赤',   name: 'マグロ',         bg: '#ef5350' },
@@ -548,85 +547,68 @@
     ];
 
     // 8種類のSVGアイコン（すべて xmlns="http://www.w3.org/2000/svg" 付与）
-    // お寿司系（マグロ・玉子・サーモン・イカ・キュウリ巻き）は丸皿に乗せて45度傾け、ガリも丸皿に乗せる
+    // 赤（マグロ）・桃（ガリ）は皿に乗せた向き（45度回転なし）、青（お冷）・紫（醤油の入った皿）は外周に丸い枠を追加
     const ITEM_SVGS = [
-      // 1. 赤色: マグロ（丸皿＋45度傾けた赤身握り寿司）
+      // 0: 赤 / マグロ（皿に乗せた握り寿司・回転なし）
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="90%" height="90%">
-        <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-        <circle cx="24" cy="24" r="17.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-        <g transform="rotate(-45 24 24)">
-          <rect x="12" y="25.5" width="24" height="10.5" rx="5.2" fill="#fffdf9" stroke="#cbd5e1" stroke-width="1.1"/>
-          <path d="M10 25C10 15.5 38 15.5 38 25C38 28.4 10 28.4 10 25Z" fill="#b91c1c"/>
-          <path d="M11.5 23C15 17.5 33 17.5 36.5 23C33 25.8 15 25.8 11.5 23Z" fill="#ef4444"/>
-          <path d="M15 20.5Q24 18.5 33 20.5" stroke="#fecaca" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-        </g>
+        <ellipse cx="24" cy="31.5" rx="16.5" ry="6.2" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+        <rect x="11.5" y="24.5" width="25" height="8.5" rx="4.2" fill="#fffdf9" stroke="#cbd5e1" stroke-width="1.1"/>
+        <path d="M10 24.5C10 15.5 38 15.5 38 24.5C38 27.5 10 27.5 10 24.5Z" fill="#b91c1c"/>
+        <path d="M11.6 22.8C15.2 17.5 32.8 17.5 36.4 22.8C32.8 25 15.2 25 11.6 22.8Z" fill="#ef4444"/>
+        <path d="M15.2 20.3Q24 18.5 32.8 20.3" stroke="#fecaca" stroke-width="1.4" fill="none" stroke-linecap="round"/>
       </svg>`,
-      // 2. 桃色: ガリ（丸皿に乗せた薄ピンクの甘酢生姜）
+      // 1: 桃 / ガリ（皿に乗せたガリ・回転なし）
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="90%" height="90%">
-        <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-        <circle cx="24" cy="24" r="17.5" fill="#fdf2f8" stroke="#fbcfe8" stroke-width="1"/>
-        <path d="M11 29.5C9.5 23.5 15 16 22.5 17C26.5 17.5 28 20.8 26.5 24.5C30 21 36.5 22.5 36 28C35.5 33 28 35 20 34C14 33.2 12 31.8 11 29.5Z" fill="#fbcfe8" stroke="#ec4899" stroke-width="1.4" stroke-linejoin="round"/>
-        <path d="M15 25.5C18 22 22.5 22 24.5 24.5" stroke="#f472b6" stroke-width="1.3" fill="none" stroke-linecap="round"/>
-        <path d="M27.5 28C29.5 26 33 26.5 33.5 29" stroke="#f472b6" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+        <ellipse cx="24" cy="31.5" rx="16.5" ry="6.2" fill="#fdf2f8" stroke="#f9a8d4" stroke-width="1.4"/>
+        <path d="M12.5 29.5C11.5 24 16.5 17.5 22.5 18.2C26 18.6 27.2 21.5 26 24.5C29 21.8 35 23 34.5 27.8C34 31.8 27.5 33.2 20.8 32.5C15.8 31.9 13.8 31 12.5 29.5Z" fill="#fbcfe8" stroke="#ec4899" stroke-width="1.35" stroke-linejoin="round"/>
+        <path d="M16.2 25.8C18.8 22.8 22.5 22.8 24.2 25" stroke="#f472b6" stroke-width="1.2" fill="none" stroke-linecap="round"/>
       </svg>`,
-      // 3. 黄色: 玉子（丸皿＋45度傾けた厚焼き玉子握り）
+      // 2: 黄 / 玉子
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="90%" height="90%">
-        <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-        <circle cx="24" cy="24" r="17.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-        <g transform="rotate(-45 24 24)">
-          <rect x="13" y="26.5" width="22" height="9.5" rx="4.7" fill="#fffdf9" stroke="#cbd5e1" stroke-width="1.1"/>
-          <rect x="10" y="16.5" width="28" height="10.5" rx="3.8" fill="#facc15" stroke="#ca8a04" stroke-width="1.1"/>
-          <path d="M12.5 20H35.5M12.5 23.5H35.5" stroke="#fef08a" stroke-width="1.1" stroke-linecap="round"/>
-          <rect x="20.8" y="16" width="6.4" height="20.5" rx="1.4" fill="#1e293b"/>
-        </g>
+        <ellipse cx="24" cy="31.5" rx="16" ry="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+        <rect x="13" y="25.5" width="22" height="8" rx="4" fill="#fffdf9" stroke="#cbd5e1" stroke-width="1.1"/>
+        <rect x="10.5" y="16.5" width="27" height="9.5" rx="3.4" fill="#facc15" stroke="#ca8a04" stroke-width="1.1"/>
+        <path d="M12.5 19.7H35.5M12.5 23H35.5" stroke="#fef08a" stroke-width="1.1" stroke-linecap="round"/>
+        <rect x="21" y="16" width="6" height="17.8" rx="1.3" fill="#1e293b"/>
       </svg>`,
-      // 4. 橙色: サーモン（丸皿＋45度傾けたサーモン握り）
+      // 3: 橙 / サーモン
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="90%" height="90%">
-        <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-        <circle cx="24" cy="24" r="17.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-        <g transform="rotate(-45 24 24)">
-          <rect x="12" y="25.5" width="24" height="10.5" rx="5.2" fill="#fffdf9" stroke="#cbd5e1" stroke-width="1.1"/>
-          <path d="M10 25C10 15.5 38 15.5 38 25C38 28.4 10 28.4 10 25Z" fill="#ea580c"/>
-          <path d="M11.5 23C15 17.5 33 17.5 36.5 23C33 25.8 15 25.8 11.5 23Z" fill="#fb923c"/>
-          <path d="M15.5 18.8L18 25.2M21.2 18.2L23.5 25.8M26.8 18.2L29 25.2M32 19L33.8 24.4" stroke="#fff7ed" stroke-width="1.5" stroke-linecap="round"/>
-        </g>
+        <ellipse cx="24" cy="31.5" rx="16" ry="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+        <rect x="12" y="24.5" width="24" height="8.5" rx="4.2" fill="#fffdf9" stroke="#cbd5e1" stroke-width="1.1"/>
+        <path d="M10.5 24.5C10.5 15.8 37.5 15.8 37.5 24.5C37.5 27.4 10.5 27.4 10.5 24.5Z" fill="#ea580c"/>
+        <path d="M12 22.8C15.5 17.5 32.5 17.5 36 22.8C32.5 25 15.5 25 12 22.8Z" fill="#fb923c"/>
+        <path d="M15.8 19L18.2 25M21.2 18.5L23.5 25.4M26.8 18.5L29 25M32 19.2L33.8 24.2" stroke="#fff7ed" stroke-width="1.4" stroke-linecap="round"/>
       </svg>`,
-      // 5. 水色: イカ（丸皿＋45度傾けたイカ握り）
+      // 4: 水色 / イカ
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="90%" height="90%">
-        <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-        <circle cx="24" cy="24" r="17.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-        <g transform="rotate(-45 24 24)">
-          <rect x="12" y="26" width="24" height="10" rx="5" fill="#fffdf9" stroke="#cbd5e1" stroke-width="1.1"/>
-          <path d="M10 24.5C10 16 38 16 38 24.5C38 27.8 10 27.8 10 24.5Z" fill="#ffffff" stroke="#38bdf8" stroke-width="1.3"/>
-          <path d="M13.5 20.5C18.5 18.2 29.5 18.2 34.5 20.5" stroke="#0284c7" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-          <path d="M15.5 23.2C20 21.4 28 21.4 32.5 23.2" stroke="#bae6fd" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-        </g>
+        <ellipse cx="24" cy="31.5" rx="16" ry="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+        <rect x="12" y="25" width="24" height="8.2" rx="4.1" fill="#fffdf9" stroke="#cbd5e1" stroke-width="1.1"/>
+        <path d="M10.5 24.2C10.5 16.2 37.5 16.2 37.5 24.2C37.5 27 10.5 27 10.5 24.2Z" fill="#ffffff" stroke="#38bdf8" stroke-width="1.3"/>
+        <path d="M14 20.5C18.5 18.4 29.5 18.4 34 20.5" stroke="#0284c7" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        <path d="M15.5 23C20 21.4 28 21.4 32.5 23" stroke="#bae6fd" stroke-width="1.3" fill="none" stroke-linecap="round"/>
       </svg>`,
-      // 6. 青色: お冷（グラス・コップ）
+      // 5: 青 / お冷（外周に丸い枠を追加）
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="90%" height="90%">
-        <path d="M14 11H34L31.5 36.5C31.3 38 30 39 28.5 39H19.5C18 39 16.7 38 16.5 36.5L14 11Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5" stroke-linejoin="round"/>
-        <path d="M15.3 20H32.7L31.5 36.2C31.3 37.4 30.2 38.2 29 38.2H19C17.8 38.2 16.7 37.4 16.5 36.2L15.3 20Z" fill="#38bdf8" fill-opacity="0.45"/>
-        <rect x="17.5" y="17.5" width="7.5" height="7.5" rx="1.8" transform="rotate(-12 17.5 17.5)" fill="#ffffff" fill-opacity="0.85" stroke="#7dd3fc" stroke-width="1.1"/>
-        <rect x="23.5" y="21" width="7" height="7" rx="1.6" transform="rotate(14 23.5 21)" fill="#ffffff" fill-opacity="0.8" stroke="#7dd3fc" stroke-width="1.1"/>
-        <line x1="17.5" y1="14" x2="18.5" y2="33.5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+        <circle cx="24" cy="24" r="20.5" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+        <path d="M15.5 13H32.5L30.4 35C30.2 36.3 29.2 37.2 27.8 37.2H20.2C18.8 37.2 17.8 36.3 17.6 35L15.5 13Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M16.5 20.8H31.5L30.4 34.6C30.2 35.7 29.4 36.4 28.3 36.4H19.7C18.6 36.4 17.8 35.7 17.6 34.6L16.5 20.8Z" fill="#38bdf8" fill-opacity="0.45"/>
+        <rect x="18.3" y="18.8" width="6.5" height="6.5" rx="1.5" transform="rotate(-12 18.3 18.8)" fill="#ffffff" fill-opacity="0.9" stroke="#7dd3fc" stroke-width="1"/>
+        <rect x="23.5" y="21.6" width="6.2" height="6.2" rx="1.4" transform="rotate(14 23.5 21.6)" fill="#ffffff" fill-opacity="0.85" stroke="#7dd3fc" stroke-width="1"/>
       </svg>`,
-      // 7. 緑色: キュウリ巻き（丸皿＋45度傾けたキュウリ細巻き）
+      // 6: 緑 / キュウリ巻き
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="90%" height="90%">
-        <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-        <circle cx="24" cy="24" r="17.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-        <g transform="rotate(-45 24 24)">
-          <circle cx="24" cy="24" r="12.5" fill="#1e293b"/>
-          <circle cx="24" cy="24" r="10.2" fill="#fffdf9"/>
-          <circle cx="24" cy="24" r="5.8" fill="#16a34a" stroke="#15803d" stroke-width="1"/>
-          <circle cx="24" cy="24" r="3" fill="#bbf7d0"/>
-          <circle cx="24" cy="24" r="1.2" fill="#4ade80"/>
-        </g>
+        <ellipse cx="24" cy="32" rx="16" ry="5.8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+        <ellipse cx="24" cy="23" rx="10.5" ry="9" fill="#1e293b"/>
+        <ellipse cx="24" cy="23" rx="8.3" ry="7" fill="#fffdf9"/>
+        <ellipse cx="24" cy="23" rx="4.7" ry="3.9" fill="#16a34a" stroke="#15803d" stroke-width="1"/>
+        <ellipse cx="24" cy="23" rx="2.3" ry="1.9" fill="#bbf7d0"/>
       </svg>`,
-      // 8. 紫色: 醤油の入った皿（小皿に入った醤油）
+      // 7: 紫 / 醤油の入った皿（外周に丸い枠を追加）
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="90%" height="90%">
-        <ellipse cx="24" cy="25" rx="16.5" ry="11.5" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
-        <ellipse cx="24" cy="25" rx="12" ry="7.8" fill="#451a03" stroke="#78350f" stroke-width="1"/>
-        <ellipse cx="21.5" cy="23.2" rx="4.8" ry="2.4" fill="#92400e" opacity="0.65"/>
+        <circle cx="24" cy="24" r="20.5" fill="#ffffff" stroke="#7e22ce" stroke-width="2"/>
+        <ellipse cx="24" cy="24.8" rx="14.5" ry="10.2" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+        <ellipse cx="24" cy="24.8" rx="10.4" ry="6.8" fill="#451a03" stroke="#78350f" stroke-width="1"/>
+        <ellipse cx="21.6" cy="23.2" rx="4.2" ry="2" fill="#92400e" opacity="0.65"/>
       </svg>`
     ];
 
@@ -651,7 +633,6 @@
     // 各アイコンをオフスクリーンCanvas（144x144）に焼いて毎フレームの描画を高速化
     function bakeOffscreenIcon(idx, img) {
       if (!img || !img.complete || img.naturalWidth <= 0) return;
-      if (offscreenCache[idx]) return;
       const off = document.createElement('canvas');
       off.width = 144;
       off.height = 144;
@@ -682,7 +663,7 @@
     let lastTap = { r: -1, c: -1, t: 0 };
 
     // Canvas表示サイズとDPR保持用
-    let currentCssSize = 320;
+    let currentCssSize = 360;
     let currentDpr = 1;
 
     // DOM要素の参照取得
@@ -789,7 +770,7 @@
           }
         }
         if (count2 === 0 && count0 === 0) {
-          reasons.push(`${REGIONS[id].color}色（${REGIONS[id].name}）`);
+          reasons.push(`${REGIONS[id].color}（${REGIONS[id].name}）`);
           if (rawState) {
             for (let r = 0; r < SIZE; r++) {
               for (let c = 0; c < SIZE; c++) {
@@ -1018,7 +999,7 @@
     }
 
     // 論理ソルバー（盤面生成時に人間的な論理手順で解けるか軽量に判定）
-    function canSolveByLogic(grid, maxSteps = 70) {
+    function canSolveByLogic(grid, maxSteps = 85) {
       const st = Array.from({ length: SIZE }, () => new Uint8Array(SIZE));
       let placedCount = 0;
       let steps = 0;
@@ -1160,7 +1141,7 @@
       return placedCount === SIZE;
     }
 
-    // 完全全探索による厳密な解個数カウント（1個なら一意解、2個なら複数解）
+    // 探索ステップ上限なしの厳密な解個数カウント（1個なら一意解、2個なら複数解）
     function countSolutions(grid, limit = 2) {
       let count = 0;
       function dfs(r, colMask, colorMask, prevCol) {
@@ -1181,7 +1162,7 @@
       return count;
     }
 
-    // 盤面全体の有効な解を1つ取得する（一意解盤面では唯一の正解を返す）
+    // 盤面全体の有効な解を1つ取得する
     function findAnySolution(grid) {
       const cols = new Array(SIZE).fill(-1);
       let found = false;
@@ -1248,7 +1229,7 @@
       return found ? cols : null;
     }
 
-    // すでに置かれているお寿司（state === 2）の中で、正解配置と異なる・または両立できない誤配置を検出する
+    // すでに置かれているお寿司（state === 2）の中で、間違ったマスに入っているものを最優先で検出
     function findWrongPlacedSushi(grid, rawState) {
       const placed = [];
       for (let r = 0; r < SIZE; r++) {
@@ -1260,7 +1241,6 @@
       }
       if (placed.length === 0) return [];
 
-      // 基準となる正解解を取得し、正解マスと異なる位置に置かれたものを最優先で検出
       const canonicalSol = findAnySolution(grid);
       if (canonicalSol) {
         const mismatches = placed.filter(item => canonicalSol[item.r] !== item.c);
@@ -1269,7 +1249,6 @@
         }
       }
 
-      // 現在の全配置をそのまま含む有効解が存在するなら誤配置なし
       if (findCompatibleSolution(grid, rawState)) {
         return [];
       }
@@ -1649,10 +1628,12 @@
       }
     }
 
-    // --- Canvas 描画（DPR対応・オフスクリーンキャッシュ利用・タップやリサイズ時も欠けない） ---
+    // --- Canvas 描画（DPR対応・オフスクリーンキャッシュ利用・空白防止） ---
     function syncCanvasSize() {
       const rect = stageEl.getBoundingClientRect();
-      const measured = Math.round(rect.width || rect.height || 320);
+      const parentRect = stageEl.parentElement ? stageEl.parentElement.getBoundingClientRect() : { width: 360 };
+      const rawWidth = rect.width || rect.height || (parentRect.width ? parentRect.width - 20 : 360);
+      const measured = Math.round(rawWidth);
       currentCssSize = Math.max(240, measured);
       currentDpr = Math.min(window.devicePixelRatio || 1, 3);
 
@@ -2019,7 +2000,7 @@
 
     canvas.addEventListener('contextmenu', e => e.preventDefault());
 
-    // --- 論理根拠のみのヒント生成 ---
+    // --- 論理根拠のみのヒント生成（タグバッジなし・色名の「色」重複なし） ---
     function showHint(text, { warn = false, focus = [], elim = [] } = {}) {
       hintBannerEl.classList.remove('hidden');
       hintBannerEl.classList.toggle('warn', warn);
@@ -2032,12 +2013,13 @@
       drawBoard();
     }
 
-    const labelOf = id => `${REGIONS[id].color}色（${REGIONS[id].name}）`;
+    const labelOf = id => `${REGIONS[id].color}（${REGIONS[id].name}）`;
     const listOf = ids => [...new Set(ids)].map(labelOf).join('・');
 
     function requestHint() {
       if (isCleared) return;
 
+      // 1. ルール違反（赤枠）がある場合はそれを案内
       const { set } = getConflicts();
       if (set.size > 0) {
         const coords = [...set].map(k => {
@@ -2045,13 +2027,13 @@
           return [rr, cc];
         });
         showHint(
-          '赤枠同士が同じ行・列・色、または隣接（斜め含む）しています。ダブルタップで外して調整しましょう。',
+          '赤枠のお寿司同士が同じ行・列・色、または隣接（斜め含む）しています。ダブルタップでお寿司を外して調整しましょう。',
           { warn: true, focus: coords }
         );
         return;
       }
 
-      // 間違ったマスにお寿司が入っている場合を最優先で弾く
+      // 2. 間違ったマスにお寿司が入っている場合を最優先で弾く
       const wrongPlaced = findWrongPlacedSushi(regionGrid, cellState);
       if (wrongPlaced.length > 0) {
         const coords = wrongPlaced.map(item => [item.r, item.c]);
@@ -2065,6 +2047,7 @@
         return;
       }
 
+      // 3. 論理ステップを案内
       const step = findLogicalStep(regionGrid, cellState);
       if (step) {
         if (step.type === 'elim_around') {
@@ -2085,7 +2068,7 @@
         if (step.type === 'single_row') {
           const [tr, tc] = step.target;
           showHint(
-            `${step.r + 1}行目を置ける空きマスは${tr + 1}行目・${tc + 1}列目（金枠）だけです。ダブルタップで確定できます。`,
+            `${step.r + 1}行目に置ける空きマスは${tr + 1}行目・${tc + 1}列目（金枠）だけです。ダブルタップで確定できます。`,
             { focus: step.focus }
           );
           return;
@@ -2093,7 +2076,7 @@
         if (step.type === 'single_col') {
           const [tr, tc] = step.target;
           showHint(
-            `${step.c + 1}列目を置ける空きマスは${tr + 1}行目・${tc + 1}列目（金枠）だけです。ダブルタップで確定できます。`,
+            `${step.c + 1}列目に置ける空きマスは${tr + 1}行目・${tc + 1}列目（金枠）だけです。ダブルタップで確定できます。`,
             { focus: step.focus }
           );
           return;
@@ -2182,7 +2165,7 @@
             <div style="width:27px;height:27px;display:flex;align-items:center;justify-content:center">${ITEM_SVGS[i]}</div>
           </div>
           <div style="line-height:1.2">
-            <div style="font-size:10px;font-weight:700;color:#8c7c6e">${item.color}色</div>
+            <div style="font-size:10px;font-weight:700;color:#8c7c6e">${item.color}</div>
             <div style="font-size:12px;font-weight:900">${item.name}</div>
           </div>
         </div>
@@ -2228,11 +2211,27 @@
       showToast('新しい盤面を生成しました');
     };
 
+    // プレビュー表示直後やリサイズ・回転時にCanvasが空白になるのを防ぐ監視・再描画
+    if (typeof ResizeObserver === 'function') {
+      const ro = new ResizeObserver(() => {
+        drawBoard();
+      });
+      ro.observe(stageEl);
+    }
+
     window.addEventListener('resize', drawBoard);
     window.addEventListener('orientationchange', () => setTimeout(drawBoard, 120));
+    window.addEventListener('load', () => {
+      drawBoard();
+      requestAnimationFrame(drawBoard);
+    });
 
     buildLegend();
     initNewGame();
+    requestAnimationFrame(() => {
+      drawBoard();
+      setTimeout(drawBoard, 60);
+    });
   </script>
 </body>
 </html>
