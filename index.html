@@ -232,21 +232,6 @@
       background: #fef2f2;
     }
 
-    .hint-tag {
-      flex-shrink: 0;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #fbbf24;
-      color: #451a03;
-    }
-
-    .hint-box.warn .hint-tag {
-      background: #ef4444;
-      color: #ffffff;
-    }
-
     .hint-legend {
       display: flex;
       flex-wrap: wrap;
@@ -442,10 +427,12 @@
     <header>
       <div class="header-spacer" aria-hidden="true"></div>
       <div class="title-wrap">
-        <svg viewBox="0 0 36 36" width="26" height="26" aria-hidden="true">
-          <rect x="6" y="18" width="24" height="10" rx="5" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/>
-          <path d="M5 18C5 11 31 11 31 18C31 21 5 21 5 18Z" fill="#ef4444"/>
-          <path d="M10 14.5Q18 13 26 14.5" stroke="#fca5a5" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="26" height="26" aria-hidden="true">
+          <circle cx="18" cy="18" r="16" fill="#fff" stroke="#cbd5e1" stroke-width="1.3"/>
+          <g transform="rotate(-45 18 18)">
+            <rect x="9" y="19" width="18" height="7.5" rx="3.7" fill="#fffdf9" stroke="#cbd5e1" stroke-width="0.9"/>
+            <path d="M7.5 19C7.5 13 28.5 13 28.5 19C28.5 21.3 7.5 21.3 7.5 19Z" fill="#ef4444"/>
+          </g>
         </svg>
         <h1>お寿司を探せ</h1>
       </div>
@@ -488,13 +475,10 @@
       </div>
     </div>
 
-    <!-- ヒント表示バナー -->
+    <!-- ヒント表示バナー（タグバッジなし） -->
     <div id="hint-banner" class="card hint-box hidden">
       <div style="flex:1">
-        <div style="display:flex;align-items:flex-start;gap:7px">
-          <span id="hint-tag" class="hint-tag">論理ヒント</span>
-          <span id="hint-text" style="font-size:12.5px;font-weight:700;line-height:1.45"></span>
-        </div>
+        <div id="hint-text" style="font-size:13px;font-weight:700;line-height:1.5"></div>
         <div class="hint-legend">
           <span>🟨 注目マス・エリア・列行</span>
           <span id="hint-elim-legend">🟥 除外できるマス（✕）</span>
@@ -503,11 +487,11 @@
       <button id="btn-close-hint" type="button" style="border:none;background:none;font-weight:900;color:#8c7c6e;cursor:pointer;padding:2px 4px;touch-action:manipulation">✕</button>
     </div>
 
-    <!-- 操作説明と確定時自動✕トグル -->
+    <!-- 操作説明と確定時自動✕トグル（デフォルトはオフ） -->
     <div class="card guide-bar">
       <span>お寿司がいるマスを<b style="color:var(--accent)">ダブルタップ</b>、それ以外はタップかなぞって除外</span>
       <label class="toggle-pill">
-        <input id="auto-x" type="checkbox" checked style="accent-color:var(--accent);margin:0" />
+        <input id="auto-x" type="checkbox" style="accent-color:var(--accent);margin:0" />
         <span>確定時自動✕</span>
       </label>
     </div>
@@ -550,77 +534,133 @@
   </div>
 
   <script>
-    // 盤面サイズおよび8色のネタ定義
+    // 盤面サイズおよび8色のネタ・アイテム定義
     const SIZE = 8;
     const REGIONS = [
-      { color: '赤',   name: 'マグロ',   bg: '#ef5350' },
-      { color: '桃',   name: 'タコ',     bg: '#f472b6' },
-      { color: '黄',   name: '玉子',     bg: '#fdd835' },
-      { color: '橙',   name: 'サーモン', bg: '#ffa726' },
-      { color: '水色', name: 'イカ',     bg: '#29b6f6' },
-      { color: '青',   name: 'エビ',     bg: '#3b82f6' },
-      { color: '緑',   name: 'キュウリ', bg: '#22c55e' },
-      { color: '紫',   name: 'アナゴ',   bg: '#a855f7' }
+      { color: '赤',   name: 'マグロ',         bg: '#ef5350' },
+      { color: '桃',   name: 'ガリ',           bg: '#f472b6' },
+      { color: '黄',   name: '玉子',           bg: '#fdd835' },
+      { color: '橙',   name: 'サーモン',       bg: '#ffa726' },
+      { color: '水色', name: 'イカ',           bg: '#29b6f6' },
+      { color: '青',   name: 'お冷',           bg: '#3b82f6' },
+      { color: '緑',   name: 'キュウリ巻き',   bg: '#22c55e' },
+      { color: '紫',   name: '醤油の入った皿', bg: '#a855f7' }
     ];
 
-    // 8種類の寿司ネタSVG（外部画像URL不使用）
+    // 8種類のSVGアイコン（すべて xmlns="http://www.w3.org/2000/svg" 付与）
+    // お寿司系（マグロ・玉子・サーモン・イカ・キュウリ巻き）は丸皿に乗せて45度傾け、ガリも丸皿に乗せる
     const ITEM_SVGS = [
-      `<svg viewBox="0 0 44 44" width="88%" height="88%">
-        <rect x="9" y="22" width="26" height="12" rx="6" fill="#fff" stroke="#e2e8f0" stroke-width="1.2"/>
-        <path d="M6 22C6 13 38 13 38 22C38 26 6 26 6 22Z" fill="#dc2626"/>
-        <path d="M8 20C12 14.5 32 14.5 36 20C32 22.5 12 22.5 8 20Z" fill="#ef4444"/>
-        <path d="M12 17.5Q22 15.5 32 17.5" stroke="#fca5a5" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      // 1. 赤色: マグロ（丸皿＋45度傾けた赤身握り寿司）
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="90%" height="90%">
+        <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+        <circle cx="24" cy="24" r="17.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+        <g transform="rotate(-45 24 24)">
+          <rect x="12" y="25.5" width="24" height="10.5" rx="5.2" fill="#fffdf9" stroke="#cbd5e1" stroke-width="1.1"/>
+          <path d="M10 25C10 15.5 38 15.5 38 25C38 28.4 10 28.4 10 25Z" fill="#b91c1c"/>
+          <path d="M11.5 23C15 17.5 33 17.5 36.5 23C33 25.8 15 25.8 11.5 23Z" fill="#ef4444"/>
+          <path d="M15 20.5Q24 18.5 33 20.5" stroke="#fecaca" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        </g>
       </svg>`,
-      `<svg viewBox="0 0 44 44" width="88%" height="88%">
-        <rect x="9" y="23" width="26" height="11" rx="5.5" fill="#fff" stroke="#e2e8f0" stroke-width="1.2"/>
-        <path d="M6 22C6 13.5 38 13.5 38 22C38 25.5 6 25.5 6 22Z" fill="#f8fafc" stroke="#f472b6" stroke-width="1.3"/>
-        <path d="M7 20.5C11 14 33 14 37 20.5C33 18.5 11 18.5 7 20.5Z" fill="#ec4899"/>
-        <circle cx="13" cy="22.5" r="1.7" fill="#fbcfe8" stroke="#db2777" stroke-width="0.9"/>
-        <circle cx="19" cy="22.5" r="1.7" fill="#fbcfe8" stroke="#db2777" stroke-width="0.9"/>
-        <circle cx="25" cy="22.5" r="1.7" fill="#fbcfe8" stroke="#db2777" stroke-width="0.9"/>
-        <circle cx="31" cy="22.5" r="1.7" fill="#fbcfe8" stroke="#db2777" stroke-width="0.9"/>
+      // 2. 桃色: ガリ（丸皿に乗せた薄ピンクの甘酢生姜）
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="90%" height="90%">
+        <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+        <circle cx="24" cy="24" r="17.5" fill="#fdf2f8" stroke="#fbcfe8" stroke-width="1"/>
+        <path d="M11 29.5C9.5 23.5 15 16 22.5 17C26.5 17.5 28 20.8 26.5 24.5C30 21 36.5 22.5 36 28C35.5 33 28 35 20 34C14 33.2 12 31.8 11 29.5Z" fill="#fbcfe8" stroke="#ec4899" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M15 25.5C18 22 22.5 22 24.5 24.5" stroke="#f472b6" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+        <path d="M27.5 28C29.5 26 33 26.5 33.5 29" stroke="#f472b6" stroke-width="1.3" fill="none" stroke-linecap="round"/>
       </svg>`,
-      `<svg viewBox="0 0 44 44" width="88%" height="88%">
-        <rect x="10" y="23" width="24" height="11" rx="5.5" fill="#fff" stroke="#e2e8f0" stroke-width="1.2"/>
-        <rect x="7" y="14" width="30" height="11" rx="4" fill="#facc15" stroke="#eab308" stroke-width="1"/>
-        <rect x="18.5" y="13.5" width="7" height="20.5" rx="1.5" fill="#1e293b"/>
+      // 3. 黄色: 玉子（丸皿＋45度傾けた厚焼き玉子握り）
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="90%" height="90%">
+        <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+        <circle cx="24" cy="24" r="17.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+        <g transform="rotate(-45 24 24)">
+          <rect x="13" y="26.5" width="22" height="9.5" rx="4.7" fill="#fffdf9" stroke="#cbd5e1" stroke-width="1.1"/>
+          <rect x="10" y="16.5" width="28" height="10.5" rx="3.8" fill="#facc15" stroke="#ca8a04" stroke-width="1.1"/>
+          <path d="M12.5 20H35.5M12.5 23.5H35.5" stroke="#fef08a" stroke-width="1.1" stroke-linecap="round"/>
+          <rect x="20.8" y="16" width="6.4" height="20.5" rx="1.4" fill="#1e293b"/>
+        </g>
       </svg>`,
-      `<svg viewBox="0 0 44 44" width="88%" height="88%">
-        <rect x="9" y="22" width="26" height="12" rx="6" fill="#fff" stroke="#e2e8f0" stroke-width="1.2"/>
-        <path d="M6 22C6 13 38 13 38 22C38 26 6 26 6 22Z" fill="#f97316"/>
-        <path d="M8 20C12 14.5 32 14.5 36 20C32 22.5 12 22.5 8 20Z" fill="#fb923c"/>
-        <path d="M13 15.5L16 22.5M19 14.8L22 23M25 14.8L28 22.5M31 15.8L33 21.5" stroke="#ffedd5" stroke-width="1.7" stroke-linecap="round"/>
+      // 4. 橙色: サーモン（丸皿＋45度傾けたサーモン握り）
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="90%" height="90%">
+        <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+        <circle cx="24" cy="24" r="17.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+        <g transform="rotate(-45 24 24)">
+          <rect x="12" y="25.5" width="24" height="10.5" rx="5.2" fill="#fffdf9" stroke="#cbd5e1" stroke-width="1.1"/>
+          <path d="M10 25C10 15.5 38 15.5 38 25C38 28.4 10 28.4 10 25Z" fill="#ea580c"/>
+          <path d="M11.5 23C15 17.5 33 17.5 36.5 23C33 25.8 15 25.8 11.5 23Z" fill="#fb923c"/>
+          <path d="M15.5 18.8L18 25.2M21.2 18.2L23.5 25.8M26.8 18.2L29 25.2M32 19L33.8 24.4" stroke="#fff7ed" stroke-width="1.5" stroke-linecap="round"/>
+        </g>
       </svg>`,
-      `<svg viewBox="0 0 44 44" width="88%" height="88%">
-        <rect x="9" y="23" width="26" height="11" rx="5.5" fill="#fff" stroke="#e2e8f0" stroke-width="1.2"/>
-        <path d="M6 22C6 13.5 38 13.5 38 22C38 25.5 6 25.5 6 22Z" fill="#f0f9ff" stroke="#38bdf8" stroke-width="1.3"/>
-        <path d="M10 17.5C15 15 29 15 34 17.5" stroke="#0284c7" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-        <path d="M12 20.5C17 18.5 27 18.5 32 20.5" stroke="#7dd3fc" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      // 5. 水色: イカ（丸皿＋45度傾けたイカ握り）
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="90%" height="90%">
+        <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+        <circle cx="24" cy="24" r="17.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+        <g transform="rotate(-45 24 24)">
+          <rect x="12" y="26" width="24" height="10" rx="5" fill="#fffdf9" stroke="#cbd5e1" stroke-width="1.1"/>
+          <path d="M10 24.5C10 16 38 16 38 24.5C38 27.8 10 27.8 10 24.5Z" fill="#ffffff" stroke="#38bdf8" stroke-width="1.3"/>
+          <path d="M13.5 20.5C18.5 18.2 29.5 18.2 34.5 20.5" stroke="#0284c7" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+          <path d="M15.5 23.2C20 21.4 28 21.4 32.5 23.2" stroke="#bae6fd" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        </g>
       </svg>`,
-      `<svg viewBox="0 0 44 44" width="88%" height="88%">
-        <rect x="9" y="23" width="26" height="11" rx="5.5" fill="#fff" stroke="#e2e8f0" stroke-width="1.2"/>
-        <path d="M7 21C8 14 24 12.5 35 16.5C37.5 17.5 37.5 21 34 21.5C25 22.5 15 23 7 21Z" fill="#fb7185" stroke="#e11d48" stroke-width="1.2"/>
-        <path d="M13 15.5L14 21M19 14.8L20 21.3M25 14.8L26 21.3" stroke="#fff1f2" stroke-width="1.4" stroke-linecap="round"/>
+      // 6. 青色: お冷（グラス・コップ）
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="90%" height="90%">
+        <path d="M14 11H34L31.5 36.5C31.3 38 30 39 28.5 39H19.5C18 39 16.7 38 16.5 36.5L14 11Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M15.3 20H32.7L31.5 36.2C31.3 37.4 30.2 38.2 29 38.2H19C17.8 38.2 16.7 37.4 16.5 36.2L15.3 20Z" fill="#38bdf8" fill-opacity="0.45"/>
+        <rect x="17.5" y="17.5" width="7.5" height="7.5" rx="1.8" transform="rotate(-12 17.5 17.5)" fill="#ffffff" fill-opacity="0.85" stroke="#7dd3fc" stroke-width="1.1"/>
+        <rect x="23.5" y="21" width="7" height="7" rx="1.6" transform="rotate(14 23.5 21)" fill="#ffffff" fill-opacity="0.8" stroke="#7dd3fc" stroke-width="1.1"/>
+        <line x1="17.5" y1="14" x2="18.5" y2="33.5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
       </svg>`,
-      `<svg viewBox="0 0 44 44" width="88%" height="88%">
-        <rect x="9" y="23" width="26" height="11" rx="5.5" fill="#fff" stroke="#e2e8f0" stroke-width="1.2"/>
-        <rect x="7" y="15" width="30" height="9" rx="4.5" fill="#22c55e" stroke="#15803d" stroke-width="1.2"/>
-        <path d="M12 16L14 23M22 15.5L22 23.5M32 16L30 23" stroke="#bbf7d0" stroke-width="1.4" stroke-linecap="round"/>
-        <rect x="18.5" y="14.5" width="7" height="19.5" rx="1.5" fill="#1e293b"/>
+      // 7. 緑色: キュウリ巻き（丸皿＋45度傾けたキュウリ細巻き）
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="90%" height="90%">
+        <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+        <circle cx="24" cy="24" r="17.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+        <g transform="rotate(-45 24 24)">
+          <circle cx="24" cy="24" r="12.5" fill="#1e293b"/>
+          <circle cx="24" cy="24" r="10.2" fill="#fffdf9"/>
+          <circle cx="24" cy="24" r="5.8" fill="#16a34a" stroke="#15803d" stroke-width="1"/>
+          <circle cx="24" cy="24" r="3" fill="#bbf7d0"/>
+          <circle cx="24" cy="24" r="1.2" fill="#4ade80"/>
+        </g>
       </svg>`,
-      `<svg viewBox="0 0 44 44" width="88%" height="88%">
-        <rect x="9" y="22" width="26" height="12" rx="6" fill="#fff" stroke="#e2e8f0" stroke-width="1.2"/>
-        <path d="M5 21.5C6 13.5 38 13.5 39 21.5C39.3 24.5 4.7 24.5 5 21.5Z" fill="#6b21a8" stroke="#4c1d95" stroke-width="1.2"/>
-        <path d="M9 18.5Q22 16 35 18.5" stroke="#d8b4fe" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      // 8. 紫色: 醤油の入った皿（小皿に入った醤油）
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="90%" height="90%">
+        <ellipse cx="24" cy="25" rx="16.5" ry="11.5" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+        <ellipse cx="24" cy="25" rx="12" ry="7.8" fill="#451a03" stroke="#78350f" stroke-width="1"/>
+        <ellipse cx="21.5" cy="23.2" rx="4.8" ry="2.4" fill="#92400e" opacity="0.65"/>
       </svg>`
     ];
 
-    // SVG文字列をCanvas描画用Imageオブジェクトへ変換
-    const itemImages = ITEM_SVGS.map(svg => {
+    // オフスクリーンCanvasキャッシュとImageオブジェクト生成
+    const offscreenCache = new Array(ITEM_SVGS.length).fill(null);
+    const itemImages = ITEM_SVGS.map((svg, idx) => {
       const img = new Image();
+      img.onload = () => {
+        bakeOffscreenIcon(idx, img);
+        drawBoard();
+      };
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      if (typeof img.decode === 'function') {
+        img.decode().then(() => {
+          bakeOffscreenIcon(idx, img);
+          drawBoard();
+        }).catch(() => {});
+      }
       return img;
     });
+
+    // 各アイコンをオフスクリーンCanvas（144x144）に焼いて毎フレームの描画を高速化
+    function bakeOffscreenIcon(idx, img) {
+      if (!img || !img.complete || img.naturalWidth <= 0) return;
+      if (offscreenCache[idx]) return;
+      const off = document.createElement('canvas');
+      off.width = 144;
+      off.height = 144;
+      const octx = off.getContext('2d');
+      octx.clearRect(0, 0, 144, 144);
+      const pad = 6;
+      octx.drawImage(img, pad, pad, 144 - pad * 2, 144 - pad * 2);
+      offscreenCache[idx] = off;
+    }
 
     // ゲーム状態管理変数
     let regionGrid = [];
@@ -640,7 +680,6 @@
     let dragMode = null;
     let dragChanged = false;
     let lastTap = { r: -1, c: -1, t: 0 };
-    let lastTouchEndTime = 0;
 
     // Canvas表示サイズとDPR保持用
     let currentCssSize = 320;
@@ -655,7 +694,6 @@
     const toastEl = document.getElementById('toast');
     const autoXEl = document.getElementById('auto-x');
     const hintBannerEl = document.getElementById('hint-banner');
-    const hintTagEl = document.getElementById('hint-tag');
     const hintTextEl = document.getElementById('hint-text');
     const hintElimLegendEl = document.getElementById('hint-elim-legend');
     const clearBannerEl = document.getElementById('clear-banner');
@@ -663,27 +701,11 @@
     const menuModalEl = document.getElementById('menu-modal');
     const helpModalEl = document.getElementById('help-modal');
 
-    // ダブルタップ拡大・マルチタッチズームの抑止（モーダル内スクロールは許可）
+    // マルチタッチズームのみ抑止し、各UIボタンのタップ操作（click発火）を阻害しない
     document.addEventListener('touchstart', (e) => {
-      if (e.target.closest('.modal-card')) return;
       if (e.touches.length > 1) {
         e.preventDefault();
       }
-      const now = Date.now();
-      if (now - lastTouchEndTime <= 330) {
-        e.preventDefault();
-      }
-    }, { passive: false });
-
-    document.addEventListener('touchend', (e) => {
-      lastTouchEndTime = Date.now();
-      if (e.target.closest('.canvas-stage, .board-frame, button, label')) {
-        e.preventDefault();
-      }
-    }, { passive: false });
-
-    document.addEventListener('dblclick', (e) => {
-      e.preventDefault();
     }, { passive: false });
 
     document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
@@ -693,14 +715,19 @@
       return st.map(row => new Uint8Array(row));
     }
 
-    // 仮置き状態に即座の矛盾（ルール違反や候補ゼロの行・列・色）がないか判定
-    function hasImmediateConflict(grid, st) {
+    // 仮置き状態の破綻理由（どの行・列・色・既存寿司が矛盾するか）を詳細に特定する
+    function analyzeStateConflict(grid, st, rawState) {
+      const reasons = [];
+      const focus = [];
       const placed = [];
+
       for (let r = 0; r < SIZE; r++) {
         for (let c = 0; c < SIZE; c++) {
           if (st[r][c] === 2) placed.push({ r, c, col: grid[r][c] });
         }
       }
+
+      // 1. すでに置かれているお寿司との直接ルール違反
       for (let i = 0; i < placed.length; i++) {
         for (let j = i + 1; j < placed.length; j++) {
           const a = placed[i], b = placed[j];
@@ -710,26 +737,47 @@
             a.col === b.col ||
             (Math.abs(a.r - b.r) <= 1 && Math.abs(a.c - b.c) <= 1)
           ) {
-            return true;
+            reasons.push(`${a.r + 1}行目・${a.c + 1}列目と${b.r + 1}行目・${b.c + 1}列目がルール違反になる`);
+            focus.push([a.r, a.c], [b.r, b.c]);
           }
         }
       }
+
+      // 2. 配置済みのない「行」で候補マスが0になる箇所を特定
       for (let r = 0; r < SIZE; r++) {
         let count2 = 0, count0 = 0;
         for (let c = 0; c < SIZE; c++) {
           if (st[r][c] === 2) count2++;
           else if (st[r][c] === 0) count0++;
         }
-        if (count2 === 0 && count0 === 0) return true;
+        if (count2 === 0 && count0 === 0) {
+          reasons.push(`${r + 1}行目`);
+          if (rawState) {
+            for (let c = 0; c < SIZE; c++) {
+              if (rawState[r][c] === 0) focus.push([r, c]);
+            }
+          }
+        }
       }
+
+      // 3. 配置済みのない「列」で候補マスが0になる箇所を特定
       for (let c = 0; c < SIZE; c++) {
         let count2 = 0, count0 = 0;
         for (let r = 0; r < SIZE; r++) {
           if (st[r][c] === 2) count2++;
           else if (st[r][c] === 0) count0++;
         }
-        if (count2 === 0 && count0 === 0) return true;
+        if (count2 === 0 && count0 === 0) {
+          reasons.push(`${c + 1}列目`);
+          if (rawState) {
+            for (let r = 0; r < SIZE; r++) {
+              if (rawState[r][c] === 0) focus.push([r, c]);
+            }
+          }
+        }
       }
+
+      // 4. 配置済みのない「色（アイコン名）」で候補マスが0になる箇所を特定
       for (let id = 0; id < SIZE; id++) {
         let count2 = 0, count0 = 0;
         for (let r = 0; r < SIZE; r++) {
@@ -740,9 +788,30 @@
             }
           }
         }
-        if (count2 === 0 && count0 === 0) return true;
+        if (count2 === 0 && count0 === 0) {
+          reasons.push(`${REGIONS[id].color}色（${REGIONS[id].name}）`);
+          if (rawState) {
+            for (let r = 0; r < SIZE; r++) {
+              for (let c = 0; c < SIZE; c++) {
+                if (grid[r][c] === id && rawState[r][c] === 0) {
+                  focus.push([r, c]);
+                }
+              }
+            }
+          }
+        }
       }
-      return false;
+
+      return {
+        hasConflict: reasons.length > 0,
+        reasons: [...new Set(reasons)],
+        focus
+      };
+    }
+
+    // 仮置き状態に即座の矛盾があるか判定（ソルバー高速化用ラッパー）
+    function hasImmediateConflict(grid, st) {
+      return analyzeStateConflict(grid, st, null).hasConflict;
     }
 
     // 仮想盤面にお寿司を1つ置き、同行・同列・同色・周囲8マスを除外マークにする
@@ -924,17 +993,21 @@
         }
       }
 
-      // 6. 1手先読み背理法（そこに置くと他の色・行・列が破綻するマスの除外）
+      // 6. 1手先読み背理法（そこに置くとどの行・列・色の置き場がなくなるかを具体的に特定）
       for (let r = 0; r < SIZE; r++) {
         for (let c = 0; c < SIZE; c++) {
           if (st[r][c] !== 0) continue;
           const test = cloneState(st);
-          if (!placeSushiInState(grid, test, r, c) || hasImmediateConflict(grid, test)) {
+          const placedOk = placeSushiInState(grid, test, r, c);
+          const conflictInfo = analyzeStateConflict(grid, test, st);
+          if (!placedOk || conflictInfo.hasConflict) {
+            const focusCoords = conflictInfo.focus.filter(([fr, fc]) => !(fr === r && fc === c));
             return {
               type: 'forced_elim',
               r,
               c,
-              focus: [],
+              reasons: conflictInfo.reasons,
+              focus: focusCoords,
               elim: [[r, c]]
             };
           }
@@ -1087,19 +1160,17 @@
       return placedCount === SIZE;
     }
 
-    // 探索回数上限付きの軽量一意解チェック
-    function countSolutions(grid, limit = 2, stepCap = 360) {
+    // 完全全探索による厳密な解個数カウント（1個なら一意解、2個なら複数解）
+    function countSolutions(grid, limit = 2) {
       let count = 0;
-      let steps = 0;
       function dfs(r, colMask, colorMask, prevCol) {
-        if (count >= limit || steps >= stepCap) return;
-        steps++;
+        if (count >= limit) return;
         if (r === SIZE) {
           count++;
           return;
         }
         for (let c = 0; c < SIZE; c++) {
-          if (count >= limit || steps >= stepCap) return;
+          if (count >= limit) return;
           if ((colMask & (1 << c)) || (prevCol !== -1 && Math.abs(c - prevCol) <= 1)) continue;
           const color = grid[r][c];
           if (colorMask & (1 << color)) continue;
@@ -1107,7 +1178,185 @@
         }
       }
       dfs(0, 0, 0, -1);
-      return { count, finished: steps < stepCap };
+      return count;
+    }
+
+    // 盤面全体の有効な解を1つ取得する（一意解盤面では唯一の正解を返す）
+    function findAnySolution(grid) {
+      const cols = new Array(SIZE).fill(-1);
+      let found = false;
+      function dfs(r, colMask, colorMask, prevCol) {
+        if (found) return;
+        if (r === SIZE) {
+          found = true;
+          return;
+        }
+        for (let c = 0; c < SIZE; c++) {
+          if (found) return;
+          if ((colMask & (1 << c)) || (prevCol !== -1 && Math.abs(c - prevCol) <= 1)) continue;
+          const color = grid[r][c];
+          if (colorMask & (1 << color)) continue;
+          cols[r] = c;
+          dfs(r + 1, colMask | (1 << c), colorMask | (1 << color), c);
+        }
+      }
+      dfs(0, 0, 0, -1);
+      return found ? cols : null;
+    }
+
+    // 現在の配置（state === 2）の一部または全部を含む有効な解を探索する
+    function findCompatibleSolution(grid, rawState) {
+      const placedByRow = new Array(SIZE).fill(-1);
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if (rawState[r][c] === 2) {
+            if (placedByRow[r] !== -1) return null;
+            placedByRow[r] = c;
+          }
+        }
+      }
+
+      const cols = new Array(SIZE).fill(-1);
+      let found = false;
+
+      function dfs(r, colMask, colorMask, prevCol) {
+        if (found) return;
+        if (r === SIZE) {
+          found = true;
+          return;
+        }
+        const fixedCol = placedByRow[r];
+        if (fixedCol !== -1) {
+          if ((colMask & (1 << fixedCol)) || (prevCol !== -1 && Math.abs(fixedCol - prevCol) <= 1)) return;
+          const color = grid[r][fixedCol];
+          if (colorMask & (1 << color)) return;
+          cols[r] = fixedCol;
+          dfs(r + 1, colMask | (1 << fixedCol), colorMask | (1 << color), fixedCol);
+          return;
+        }
+        for (let c = 0; c < SIZE; c++) {
+          if (found) return;
+          if ((colMask & (1 << c)) || (prevCol !== -1 && Math.abs(c - prevCol) <= 1)) continue;
+          const color = grid[r][c];
+          if (colorMask & (1 << color)) continue;
+          cols[r] = c;
+          dfs(r + 1, colMask | (1 << c), colorMask | (1 << color), c);
+        }
+      }
+
+      dfs(0, 0, 0, -1);
+      return found ? cols : null;
+    }
+
+    // すでに置かれているお寿司（state === 2）の中で、正解配置と異なる・または両立できない誤配置を検出する
+    function findWrongPlacedSushi(grid, rawState) {
+      const placed = [];
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if (rawState[r][c] === 2) {
+            placed.push({ r, c, cid: grid[r][c] });
+          }
+        }
+      }
+      if (placed.length === 0) return [];
+
+      // 基準となる正解解を取得し、正解マスと異なる位置に置かれたものを最優先で検出
+      const canonicalSol = findAnySolution(grid);
+      if (canonicalSol) {
+        const mismatches = placed.filter(item => canonicalSol[item.r] !== item.c);
+        if (mismatches.length > 0) {
+          return mismatches;
+        }
+      }
+
+      // 現在の全配置をそのまま含む有効解が存在するなら誤配置なし
+      if (findCompatibleSolution(grid, rawState)) {
+        return [];
+      }
+
+      let bestKeepCount = -1;
+      let bestKeepSet = new Set();
+
+      function searchMaxCompatible(idx, currentState, keptIndices) {
+        if (idx === placed.length) {
+          if (keptIndices.length > bestKeepCount && findCompatibleSolution(grid, currentState)) {
+            bestKeepCount = keptIndices.length;
+            bestKeepSet = new Set(keptIndices);
+          }
+          return;
+        }
+        const p = placed[idx];
+        const nextSt = cloneState(currentState);
+        if (placeSushiInState(grid, nextSt, p.r, p.c) && !hasImmediateConflict(grid, nextSt)) {
+          keptIndices.push(idx);
+          searchMaxCompatible(idx + 1, nextSt, keptIndices);
+          keptIndices.pop();
+        }
+        searchMaxCompatible(idx + 1, currentState, keptIndices);
+      }
+
+      const emptyBase = Array.from({ length: SIZE }, () => new Uint8Array(SIZE));
+      searchMaxCompatible(0, emptyBase, []);
+
+      const wrong = placed.filter((_, i) => !bestKeepSet.has(i));
+      return wrong.length > 0 ? wrong : placed;
+    }
+
+    // 正解配置（solutionCols）とは異なる別解を1つ探索して返す（一意解ならnull）
+    function findAlternateSolution(grid, solutionCols) {
+      const altCols = new Array(SIZE).fill(-1);
+      let found = false;
+      function dfs(r, colMask, colorMask, prevCol, differs) {
+        if (found) return;
+        if (r === SIZE) {
+          if (differs) found = true;
+          return;
+        }
+        for (let c = 0; c < SIZE; c++) {
+          if (found) return;
+          if ((colMask & (1 << c)) || (prevCol !== -1 && Math.abs(c - prevCol) <= 1)) continue;
+          const color = grid[r][c];
+          if (colorMask & (1 << color)) continue;
+          altCols[r] = c;
+          dfs(r + 1, colMask | (1 << c), colorMask | (1 << color), c, differs || c !== solutionCols[r]);
+        }
+      }
+      dfs(0, 0, 0, -1, false);
+      return found ? altCols : null;
+    }
+
+    // ある色領域が上下左右で単一の連結成分を保っているか検証
+    function isColorConnected(grid, targetCid) {
+      let startR = -1, startC = -1, total = 0;
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if (grid[r][c] === targetCid) {
+            total++;
+            if (startR === -1) {
+              startR = r;
+              startC = c;
+            }
+          }
+        }
+      }
+      if (total === 0) return false;
+      const visited = Array.from({ length: SIZE }, () => new Uint8Array(SIZE));
+      const queue = [[startR, startC]];
+      visited[startR][startC] = 1;
+      let reached = 0;
+      const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+      while (queue.length > 0) {
+        const [r, c] = queue.shift();
+        reached++;
+        for (const [dr, dc] of dirs) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && !visited[nr][nc] && grid[nr][nc] === targetCid) {
+            visited[nr][nc] = 1;
+            queue.push([nr, nc]);
+          }
+        }
+      }
+      return reached === total;
     }
 
     // 隣接不可・各行各列1つの有効な8マス配置（正解シード）を生成
@@ -1133,7 +1382,7 @@
       return cols;
     }
 
-    // 「1マスの色を1つ」と「2マス〜3マスの色を1つまたは2つ」含み、残りの色をすべて4マス以上で埋める領域分割
+    // 「1マスの色が1つ」と「2マス〜3マスの色が1つまたは2つ」含み、残りの色をすべて4マス以上で埋める領域分割
     function growRegionsWithControlledSmallColors(cols) {
       const grid = Array.from({ length: SIZE }, () => new Int8Array(SIZE).fill(-1));
       const sizes = new Int8Array(SIZE);
@@ -1141,7 +1390,6 @@
       const order = [0, 1, 2, 3, 4, 5, 6, 7].sort(() => Math.random() - 0.5);
       const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
-      // 8つの色それぞれに正解シードとなる1マスを割り当て
       for (let r = 0; r < SIZE; r++) {
         const cid = order[r];
         grid[r][cols[r]] = cid;
@@ -1149,7 +1397,6 @@
         front[cid].push([r, cols[r]]);
       }
 
-      // 1マスの色（1色）と、2〜3マスの色（1色または2色）を決定
       const singleCellColorId = order[0];
       const mediumColorCount = Math.random() < 0.5 ? 1 : 2;
       const smallColorIds = new Set([singleCellColorId]);
@@ -1163,7 +1410,6 @@
         targetSmallSizes[cid] = Math.random() < 0.5 ? 2 : 3;
       }
 
-      // 2〜3マス指定の色をそれぞれの目標サイズまで連結成長させる（1マスの色は1マスのまま固定）
       for (const scid of smallColorIds) {
         const target = targetSmallSizes[scid];
         while (sizes[scid] < target) {
@@ -1185,7 +1431,6 @@
         }
       }
 
-      // 残りの色（5色または6色）を4マス以上になるようバランスよく成長させる
       const maxLargeRegionSize = 14;
       let remaining = 0;
       for (let r = 0; r < SIZE; r++) {
@@ -1199,7 +1444,6 @@
         for (let cid = 0; cid < SIZE; cid++) {
           if (smallColorIds.has(cid)) continue;
           if (!front[cid].length) continue;
-          // 4マス未満の色を最優先で成長させて最低4マスを確保する
           const underMinBoost = sizes[cid] < 4 ? 4.8 : 1.0;
           const capPenalty = sizes[cid] >= maxLargeRegionSize ? 0.12 : 1.0;
           const weight = (12 / (sizes[cid] + 2)) * underMinBoost * capPenalty;
@@ -1252,7 +1496,6 @@
         remaining--;
       }
 
-      // 万一未割当マスが残った場合は小領域以外の隣接色へ吸収させる
       let filledExtra = true;
       while (filledExtra) {
         filledExtra = false;
@@ -1280,7 +1523,7 @@
       return grid;
     }
 
-    // 「1マスの色が1つ」「2〜3マスの色が1つまたは2つ」「残りの色がすべて4マス以上」かを検証
+    // 「1マスの色が1つ」「2〜3マスの色が1つまたは2つ」「残りの色がすべて4マス以上」かつ全色連結かを検証
     function hasValidRegionDistribution(grid) {
       const counts = new Int8Array(SIZE);
       for (let r = 0; r < SIZE; r++) {
@@ -1303,6 +1546,7 @@
         } else {
           return false;
         }
+        if (!isColorConnected(grid, id)) return false;
       }
       return (
         oneCellCount === 1 &&
@@ -1311,44 +1555,101 @@
       );
     }
 
-    // 高速かつ高品質なパズル盤面生成（検証上限を絞り即時〜1秒以内で完了）
-    function createPuzzle() {
-      const maxAttempts = 220;
-      const logicCheckCap = 65;
-      let logicChecks = 0;
-      let bestUnique = null;
-      let anyDistributionValid = null;
+    // 別解が見つかった場合、正解マスを保護しつつ別解マスの境界色を塗り替えて一意解へ収束させる
+    function refineGridToUniqueSolution(baseGrid, solutionCols) {
+      const grid = baseGrid.map(row => new Int8Array(row));
+      const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
-      for (let attempt = 0; attempt < maxAttempts; attempt++) {
-        const cols = generateValidPlacement();
-        const grid = growRegionsWithControlledSmallColors(cols);
-        if (!hasValidRegionDistribution(grid)) continue;
-        if (!anyDistributionValid) anyDistributionValid = grid;
+      const protectedCells = new Set();
+      for (let r = 0; r < SIZE; r++) {
+        protectedCells.add(`${r},${solutionCols[r]}`);
+      }
 
-        const sol = countSolutions(grid, 2, 360);
-        if (sol.finished && sol.count === 1) {
-          if (!bestUnique) bestUnique = grid;
-          if (logicChecks < logicCheckCap) {
-            logicChecks++;
-            if (canSolveByLogic(grid, 70)) {
-              return grid;
+      for (let iter = 0; iter < 36; iter++) {
+        const altCols = findAlternateSolution(grid, solutionCols);
+        if (!altCols) {
+          return hasValidRegionDistribution(grid) && countSolutions(grid, 2) === 1 ? grid : null;
+        }
+
+        const candidates = [];
+        for (let r = 0; r < SIZE; r++) {
+          const ac = altCols[r];
+          if (protectedCells.has(`${r},${ac}`)) continue;
+          const oldCid = grid[r][ac];
+          const adjColors = new Set();
+          for (const [dr, dc] of dirs) {
+            const nr = r + dr, nc = ac + dc;
+            if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && grid[nr][nc] !== oldCid) {
+              adjColors.add(grid[nr][nc]);
             }
+          }
+          for (const newCid of adjColors) {
+            candidates.push({ r, c: ac, oldCid, newCid });
+          }
+        }
+
+        if (!candidates.length) break;
+
+        for (let i = candidates.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+        }
+
+        let changed = false;
+        for (const cand of candidates) {
+          grid[cand.r][cand.c] = cand.newCid;
+          if (hasValidRegionDistribution(grid)) {
+            changed = true;
+            break;
+          }
+          grid[cand.r][cand.c] = cand.oldCid;
+        }
+
+        if (!changed) break;
+      }
+
+      return hasValidRegionDistribution(grid) && countSolutions(grid, 2) === 1 ? grid : null;
+    }
+
+    // 厳密に一意解（countSolutions(grid, 2) === 1）かつ領域条件を満たす盤面を生成
+    function createPuzzle() {
+      let bestUnique = null;
+
+      for (let attempt = 0; attempt < 260; attempt++) {
+        const cols = generateValidPlacement();
+        const rawGrid = growRegionsWithControlledSmallColors(cols);
+        if (!hasValidRegionDistribution(rawGrid)) continue;
+
+        const uniqueGrid = countSolutions(rawGrid, 2) === 1
+          ? rawGrid
+          : refineGridToUniqueSolution(rawGrid, cols);
+
+        if (uniqueGrid && countSolutions(uniqueGrid, 2) === 1) {
+          if (!bestUnique) bestUnique = uniqueGrid;
+          if (canSolveByLogic(uniqueGrid, 85)) {
+            return uniqueGrid;
           }
         }
       }
 
       if (bestUnique) return bestUnique;
-      if (anyDistributionValid) return anyDistributionValid;
 
-      // 安全なフォールバック再試行
-      for (let k = 0; k < 40; k++) {
-        const g = growRegionsWithControlledSmallColors(generateValidPlacement());
-        if (hasValidRegionDistribution(g)) return g;
+      while (true) {
+        const cols = generateValidPlacement();
+        const rawGrid = growRegionsWithControlledSmallColors(cols);
+        if (!hasValidRegionDistribution(rawGrid)) continue;
+
+        const uniqueGrid = countSolutions(rawGrid, 2) === 1
+          ? rawGrid
+          : refineGridToUniqueSolution(rawGrid, cols);
+
+        if (uniqueGrid && hasValidRegionDistribution(uniqueGrid) && countSolutions(uniqueGrid, 2) === 1) {
+          return uniqueGrid;
+        }
       }
-      return growRegionsWithControlledSmallColors(generateValidPlacement());
     }
 
-    // --- Canvas 描画（DPR対応・タップやリサイズ時も右側・下が欠けない） ---
+    // --- Canvas 描画（DPR対応・オフスクリーンキャッシュ利用・タップやリサイズ時も欠けない） ---
     function syncCanvasSize() {
       const rect = stageEl.getBoundingClientRect();
       const measured = Math.round(rect.width || rect.height || 320);
@@ -1444,7 +1745,7 @@
             ctx.stroke();
           }
 
-          // 除外（✕）またはお寿司の描画
+          // 除外（✕）または確定アイコンの描画
           if (st === 1) {
             const pad = cellSize * 0.28;
             ctx.save();
@@ -1461,22 +1762,22 @@
           } else if (st === 2) {
             const cx = x + cellSize / 2;
             const cy = y + cellSize / 2;
-            const badgeR = cellSize * 0.43;
+            const iconSize = cellSize * 0.92;
             ctx.save();
-            ctx.beginPath();
-            ctx.arc(cx, cy, badgeR, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(255,255,255,0.96)';
-            ctx.fill();
             const img = itemImages[cid];
-            if (img && img.complete && img.naturalWidth > 0) {
-              const iconSize = badgeR * 1.65;
-              ctx.drawImage(img, cx - iconSize / 2, cy - iconSize / 2, iconSize, iconSize);
+            if (img && img.complete && img.naturalWidth > 0 && !offscreenCache[cid]) {
+              bakeOffscreenIcon(cid, img);
+            }
+            const cached = offscreenCache[cid];
+            if (cached) {
+              ctx.drawImage(cached, cx - iconSize / 2, cy - iconSize / 2, iconSize, iconSize);
+            } else if (img && img.complete && img.naturalWidth > 0) {
+              ctx.drawImage(img, cx - iconSize * 0.46, cy - iconSize * 0.46, iconSize * 0.92, iconSize * 0.92);
             } else {
-              ctx.fillStyle = '#382f28';
-              ctx.font = `bold ${Math.round(cellSize * 0.5)}px sans-serif`;
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'middle';
-              ctx.fillText('🍣', cx, cy + 1);
+              ctx.beginPath();
+              ctx.arc(cx, cy, cellSize * 0.42, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(255,255,255,0.96)';
+              ctx.fill();
             }
             ctx.restore();
           }
@@ -1719,10 +2020,9 @@
     canvas.addEventListener('contextmenu', e => e.preventDefault());
 
     // --- 論理根拠のみのヒント生成 ---
-    function showHint(tag, text, { warn = false, focus = [], elim = [] } = {}) {
+    function showHint(text, { warn = false, focus = [], elim = [] } = {}) {
       hintBannerEl.classList.remove('hidden');
       hintBannerEl.classList.toggle('warn', warn);
-      hintTagEl.textContent = tag;
       hintTextEl.textContent = text;
       hintElimLegendEl.style.display = elim.length ? 'inline' : 'none';
 
@@ -1732,7 +2032,7 @@
       drawBoard();
     }
 
-    const labelOf = id => `${REGIONS[id].color}（${REGIONS[id].name}）`;
+    const labelOf = id => `${REGIONS[id].color}色（${REGIONS[id].name}）`;
     const listOf = ids => [...new Set(ids)].map(labelOf).join('・');
 
     function requestHint() {
@@ -1745,8 +2045,21 @@
           return [rr, cc];
         });
         showHint(
-          'ルール違反の確認',
-          '赤枠のお寿司同士が同じ行・列・色、または隣接（斜め含む）しています。ダブルタップでお寿司を外して調整しましょう。',
+          '赤枠同士が同じ行・列・色、または隣接（斜め含む）しています。ダブルタップで外して調整しましょう。',
+          { warn: true, focus: coords }
+        );
+        return;
+      }
+
+      // 間違ったマスにお寿司が入っている場合を最優先で弾く
+      const wrongPlaced = findWrongPlacedSushi(regionGrid, cellState);
+      if (wrongPlaced.length > 0) {
+        const coords = wrongPlaced.map(item => [item.r, item.c]);
+        const descriptions = wrongPlaced.map(
+          item => `${item.r + 1}行目・${item.c + 1}列目の「${labelOf(item.cid)}」`
+        );
+        showHint(
+          `${descriptions.join('・')}に入れているお寿司は正解の位置ではないため、ダブルタップで外しましょう。`,
           { warn: true, focus: coords }
         );
         return;
@@ -1756,8 +2069,7 @@
       if (step) {
         if (step.type === 'elim_around') {
           showHint(
-            '隣接・同色・同列行の除外',
-            `${step.r + 1}行目・${step.c + 1}列目の「${labelOf(step.cid)}」にお寿司があるため、同じ行・列・色および周囲8マスの空きマス（赤破線）は「✕」にできます。`,
+            `${step.r + 1}行目・${step.c + 1}列目の「${labelOf(step.cid)}」があるため、同じ行・列・色および周囲8マスの空きマス（赤破線）は「✕」にできます。`,
             { focus: step.focus, elim: step.elim }
           );
           return;
@@ -1765,8 +2077,7 @@
         if (step.type === 'single_color') {
           const [tr, tc] = step.target;
           showHint(
-            '色エリアの残り1候補',
-            `「${labelOf(step.cid)}」でお寿司を置ける空きマスは${tr + 1}行目・${tc + 1}列目（金枠）だけです。ダブルタップでお寿司を置けます。`,
+            `「${labelOf(step.cid)}」を置ける空きマスは${tr + 1}行目・${tc + 1}列目（金枠）だけです。ダブルタップで確定できます。`,
             { focus: step.focus }
           );
           return;
@@ -1774,8 +2085,7 @@
         if (step.type === 'single_row') {
           const [tr, tc] = step.target;
           showHint(
-            '行の残り1候補',
-            `${step.r + 1}行目でお寿司を置ける空きマスは${tr + 1}行目・${tc + 1}列目（金枠）だけです。ダブルタップでお寿司を置けます。`,
+            `${step.r + 1}行目を置ける空きマスは${tr + 1}行目・${tc + 1}列目（金枠）だけです。ダブルタップで確定できます。`,
             { focus: step.focus }
           );
           return;
@@ -1783,15 +2093,13 @@
         if (step.type === 'single_col') {
           const [tr, tc] = step.target;
           showHint(
-            '列の残り1候補',
-            `${step.c + 1}列目でお寿司を置ける空きマスは${tr + 1}行目・${tc + 1}列目（金枠）だけです。ダブルタップでお寿司を置けます。`,
+            `${step.c + 1}列目を置ける空きマスは${tr + 1}行目・${tc + 1}列目（金枠）だけです。ダブルタップで確定できます。`,
             { focus: step.focus }
           );
           return;
         }
         if (step.type === 'pointing_row') {
           showHint(
-            '行の絞り込み除外',
             `「${labelOf(step.cid)}」の候補は${step.row + 1}行目（金枠）にしかありません。${step.row + 1}行目には1つしか置けないので、同じ行の${listOf(step.otherColors)}の空きマス（赤破線）は「✕」にできます。`,
             { focus: step.focus, elim: step.elim }
           );
@@ -1799,23 +2107,23 @@
         }
         if (step.type === 'pointing_col') {
           showHint(
-            '列の絞り込み除外',
             `「${labelOf(step.cid)}」の候補は${step.col + 1}列目（金枠）にしかありません。${step.col + 1}列目には1つしか置けないので、同じ列の${listOf(step.otherColors)}の空きマス（赤破線）は「✕」にできます。`,
             { focus: step.focus, elim: step.elim }
           );
           return;
         }
         if (step.type === 'forced_elim') {
+          const detailText = step.reasons && step.reasons.length > 0
+            ? `${step.reasons.join('・')}の置き場がなくなるため`
+            : '他の行・列・色の置き場がなくなるため';
           showHint(
-            '条件チェックによる除外',
-            `${step.r + 1}行目・${step.c + 1}列目（赤破線）にお寿司を置くと他の行・列・色の置き場がなくなるため、このマスは「✕」になります。`,
-            { elim: step.elim }
+            `${step.r + 1}行目・${step.c + 1}列目（赤破線）に置くと、${detailText}、このマスは「✕」になります。`,
+            { focus: step.focus, elim: step.elim }
           );
           return;
         }
       }
 
-      // 論理ステップがすぐ見つからない場合は正解を教えずに注目すべき候補の少ない色を案内
       let bestColor = null;
       for (let id = 0; id < SIZE; id++) {
         let has = false;
@@ -1835,14 +2143,13 @@
 
       if (bestColor) {
         showHint(
-          '注目ポイント',
-          `まだお寿司が決まっていない色の中で、「${labelOf(bestColor.id)}」の空きマス（金枠・${bestColor.cand.length}マス）が最も少なくなっています。行・列や隣接条件と照らし合わせてみましょう。`,
+          `まだ決まっていない色の中で、「${labelOf(bestColor.id)}」の空きマス（金枠・${bestColor.cand.length}マス）が最も少なくなっています。行・列や隣接条件と照らし合わせてみましょう。`,
           { focus: bestColor.cand }
         );
         return;
       }
 
-      showHint('確認', '盤面を確認して、各行・各列・各色に1つずつお寿司が収まっているか見直してみましょう。', {});
+      showHint('盤面を確認して、各行・各列・各色に1つずつ収まっているか見直してみましょう。', {});
     }
 
     function gridOrNull(r, c) {
@@ -1871,8 +2178,8 @@
       const el = document.getElementById('legend-grid');
       el.innerHTML = REGIONS.map((item, i) => `
         <div class="legend-item">
-          <div style="width:28px;height:28px;border-radius:7px;background:${item.bg};display:flex;align-items:center;justify-content:center;flex-shrink:0">
-            <div style="width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,0.95);display:flex;align-items:center;justify-content:center">${ITEM_SVGS[i]}</div>
+          <div style="width:30px;height:30px;border-radius:8px;background:${item.bg};display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <div style="width:27px;height:27px;display:flex;align-items:center;justify-content:center">${ITEM_SVGS[i]}</div>
           </div>
           <div style="line-height:1.2">
             <div style="font-size:10px;font-weight:700;color:#8c7c6e">${item.color}色</div>
@@ -1923,9 +2230,6 @@
 
     window.addEventListener('resize', drawBoard);
     window.addEventListener('orientationchange', () => setTimeout(drawBoard, 120));
-    itemImages.forEach(img => {
-      img.onload = drawBoard;
-    });
 
     buildLegend();
     initNewGame();
