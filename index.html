@@ -51,6 +51,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      touch-action: manipulation;
     }
 
     /* ヘッダー（タイトル「お寿司を探せ」と右上の歯車ボタン） */
@@ -141,6 +142,7 @@
       background: var(--surface);
       border-radius: 16px;
       box-shadow: 0 3px 10px rgba(56, 47, 40, 0.06), inset 0 0 0 1px var(--border);
+      touch-action: manipulation;
     }
 
     /* 3つの基本ルール */
@@ -474,7 +476,7 @@
       </div>
     </div>
 
-    <!-- ヒント表示バナー（タグバッジなし） -->
+    <!-- ヒント表示バナー -->
     <div id="hint-banner" class="card hint-box hidden">
       <div style="flex:1">
         <div id="hint-text" style="font-size:13px;font-weight:700;line-height:1.5"></div>
@@ -669,6 +671,7 @@
     let dragMode = null;
     let dragChanged = false;
     let lastTap = { r: -1, c: -1, t: 0 };
+    let lastGlobalTouchEnd = 0;
 
     // Canvas表示サイズとDPR保持用
     let currentCssSize = 360;
@@ -690,14 +693,38 @@
     const menuModalEl = document.getElementById('menu-modal');
     const helpModalEl = document.getElementById('help-modal');
 
-    // マルチタッチズームのみ抑止し、盤面以外のボタン・メニュー・モーダル・トグルのタップを阻害しない
+    // --- ダブルタップズーム＆ピンチズームの安全抑止（タップ反応速度は維持） ---
+    // 1. 2本指以上のピンチ操作を抑止
     document.addEventListener('touchstart', (e) => {
       if (e.touches.length > 1) {
         e.preventDefault();
       }
     }, { passive: false });
 
+    // 2. iOS Safari / WebView でのジェスチャーズーム抑止
     document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+    document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+
+    // 3. ブラウザ標準の dblclick ズームトリガーを画面全体と盤面で遮断
+    document.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+    }, { passive: false });
+
+    canvas.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+    }, { passive: false });
+
+    // 4. 連続タップ時（400ms以内）のtouchendのみズーム抑止（単発タップのclick発火は阻害しない）
+    document.addEventListener('touchend', (e) => {
+      const now = Date.now();
+      if (e.touches.length === 0 && (now - lastGlobalTouchEnd < 400)) {
+        // インタラクティブなボタン／ラベル／入力欄の連続操作時はclickを尊重しつつ、盤面・余白のズームを防止
+        if (e.target === canvas || !e.target.closest('button, label, input')) {
+          e.preventDefault();
+        }
+      }
+      lastGlobalTouchEnd = now;
+    }, { passive: false });
 
     // --- 論理演繹エンジン（決定論的・高速） ---
     function cloneState(st) {
@@ -1850,7 +1877,7 @@
       }
     }
 
-    // --- タッチ／ポインター操作 ---
+    // --- タッチ／ポインター操作（ダブルタップ350ms判定・反応速度最優先） ---
     function toggleSushi(r, c) {
       if (isCleared) return;
       pushHistory();
@@ -1887,7 +1914,7 @@
       }
 
       const now = Date.now();
-      if (lastTap.r === r && lastTap.c === c && now - lastTap.t < 330) {
+      if (lastTap.r === r && lastTap.c === c && now - lastTap.t < 350) {
         lastTap = { r: -1, c: -1, t: 0 };
         if (cellState[r][c] === 1 && history.length) {
           cellState = history.pop();
@@ -1947,7 +1974,7 @@
 
     canvas.addEventListener('contextmenu', e => e.preventDefault());
 
-    // --- 論理根拠のみのヒント生成（タグバッジなし・色名の「色」重複なし） ---
+    // --- 論理根拠のみのヒント生成 ---
     function showHint(text, { warn = false, focus = [], elim = [] } = {}) {
       hintBannerEl.classList.remove('hidden');
       hintBannerEl.classList.toggle('warn', warn);
